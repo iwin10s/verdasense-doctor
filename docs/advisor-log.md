@@ -22,3 +22,45 @@ Not an advisor round: owner-specified setup, verified by hand.
   no network font fetch" (owner decision, 21 Nov; already in CLAUDE.md).
 - Architecture §7: the banned-text list should include "Booked" (decision
   28.1; already in the build-advisor list).
+
+## 2026-11-21 · Stage 1 (repo setup) · round 1 · APPROVE
+
+Counts: lint 0 errors / 0 warnings · typecheck clean · unit tests 63/63 ·
+Prettier clean · e2e not run (see open question 1).
+
+Approved dependency table (owner, 21 Nov; exact versions, lockfile committed):
+next 16.4.6 · react / react-dom 19.3.1 · typescript 5.9.3 · @types/react /
+@types/react-dom 19.3.0 · @types/node 24.19.2 · tailwindcss /
+@tailwindcss/postcss 4.3.5 · class-variance-authority 0.7.1 · clsx 2.1.1 ·
+tailwind-merge 3.7.1 · eslint 10.15.0 · eslint-config-next 16.4.6 ·
+eslint-plugin-simple-import-sort 14.0.0 · prettier 3.10.1 · vitest 5.1.1 ·
+@vitejs/plugin-react 6.3.0 · jsdom 31.0.1 · @testing-library/react 16.3.3 ·
+@testing-library/jest-dom 8.0.0 · @playwright/test 1.65.1. Node 24 (.nvmrc,
+engines >=24). npm reported "ERESOLVE overriding peer dependency": Next's
+ESLint plugins declare eslint ≤ 9 peers; lint runs fine on eslint 10.
+
+Findings:
+1. OPEN QUESTION: Playwright browsers can't download. cdn.playwright.dev
+   redirects to storage.googleapis.com, which isn't in the sandbox network
+   allow-list. Not worked around. Options: allow that host, or run
+   `! npx playwright install chromium webkit` yourself.
+2. OPEN QUESTION: `next build` / `next dev` / the Playwright web server fail
+   in the sandbox: Turbopack's PostCSS worker binds a local port and local
+   binding is off. Not worked around (no switch to webpack). Options:
+   `sandbox.network.allowLocalBinding: true`, `/sandbox exclude`, or run
+   `! npm run build` yourself. Must be cleared before stage 4 (screens and
+   fidelity screenshots).
+3. The approved table above was only in chat until now; `npm ci` on another
+   machine / Vercel may need checking because of the peer override.
+4. Spacing isn't held to the token scale (`--spacing: 1px` allows `p-13`);
+   `text-blue-500` renders nothing but isn't flagged. Close in stage 3,
+   before components land.
+5. Some patient-app colours aren't tokens yet (chartFill, compare*, …): add
+   `chartFill` when the chart needs it.
+6. Design-doc follow-up: architecture §2.5 says tokens feed
+   `tailwind.config.ts`; with Tailwind v4 they feed the `@theme` block in
+   app/globals.css, kept equal to tokens.ts by a test.
+7. Leftover `.env.example` probe (untracked): the sandbox blocks deleting it;
+   please run `! rm ~/verdasense-doctor/.env.example`.
+
+Changed: stage 1 files (28), committed.
