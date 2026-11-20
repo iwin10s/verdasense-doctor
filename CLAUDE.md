@@ -13,10 +13,10 @@
 - Design source: Stitch project "VerdaSense Clinical Wound Dashboard"
   (`projects/4574284195023507581`), read via the Stitch MCP.
 
-## Phase: planning
-- Until I say **"go"**: no files in this repo, no scaffolding, no SQL, no deploys.
-- Plan decisions are written into the plan/architecture docs only after I approve them.
-- Work through one planning item at a time and stop after each.
+## Phase: build (since 21 Nov 2026)
+- Follow the build order in architecture §9, one step at a time; stop after each step.
+- Still no SQL applied to Supabase and no deploys without my OK (see Ask first).
+- New plan decisions go into the plan/architecture docs only after I approve them.
 
 ## Ask first (never do without my OK)
 - Any change in Stitch (theme, screens, hiding or deleting).
