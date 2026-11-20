@@ -44,20 +44,31 @@
 - Every current RLS policy is "own rows only": a signed-in doctor sees nothing until plan §4
   is applied. RLS is the real boundary; the website only adds checks.
 - Clinic slots are hourly 9:00–16:00 Malaysia time (`Asia/Kuala_Lumpur`).
-- Live updates: `Toast` with a "View" action only; never reflow the page under the doctor.
+- Live updates apply in place within 5 s, announced by a `Toast` ("New check · View").
+  Never change the doctor's context: selected check, open side panel, a note being written.
 - v1 scope: no booking, no Reschedule/Cancel, no appointment search/filter, no roster
   filter; calendar sync shown only as an error state.
 
-## Stitch freshness
-- Before building a screen, fetch it fresh from the Stitch MCP and name the screen.
-- Build follows the rules, not Stitch: check architecture §11 (known deviations) and never
-  build from the hidden screens in §12.
+## Stitch freshness and fidelity
+- Before building a screen, fetch it fresh from the Stitch MCP (read only) and name the screen.
+- Stitch is the visual source for layout, spacing, hierarchy, component look and copy.
+  Match it closely. Deviate only for the known deviations in architecture §11 and the
+  token rules (§2.5); never build from the hidden screens in §12.
+- For every screen built: screenshot the Stitch screen and the built page at the same
+  width (1280px, the Stitch desktop frame), save them side by side as
+  `docs/fidelity/<screen>.png`, and list every visible difference with its reason
+  (a §11 item or a token rule) in the stop summary, with the image path.
+  Any difference without a reason is a bug: fix it before calling the screen done.
+- Then check the page at 1024px: nothing overflows or overlaps (a layout check, not a
+  fidelity check).
 
 ## Code rules (summary; ARCHITECTURE.md is the full version)
 - Layers: `app/` → `features/` → `components/` → `lib/`, `styles/`; data only in `data/`.
 - Shared components are presentational: plain props, no fetching, no sample data.
-  Sample data lives only in `app/dev/` (gallery) and tests, and uses neutral demo values:
-  no real clinics (e.g. UMMC), no real-looking emails or phone numbers.
+- Sample repositories live in `data/sample/`, behind `DATA_SOURCE=sample` (a production
+  build fails with it). Test fixtures live only in tests; the gallery stays in `app/dev/`.
+  All sample values are neutral demo data: no real clinics (e.g. UMMC), no real-looking
+  emails or phone numbers.
 - Design tokens only (`styles/tokens.ts`); no arbitrary Tailwind values. Body text ≥ 14px,
   captions ≥ 12px. Never colour alone for status.
 - "—" only for missing numbers; missing names, dates or text hide their line.
