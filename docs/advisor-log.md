@@ -64,3 +64,26 @@ Findings:
    please run `! rm ~/verdasense-doctor/.env.example`.
 
 Changed: stage 1 files (28), committed.
+
+## 2026-11-21 · Stage 2 (measurement + formatter port) · round 1 · FIX
+
+Counts: lint 0/0 · typecheck clean · unit tests 165/165 (7 files) · Prettier clean.
+§13 fixtures: all nine scenarios match (no hard stop).
+
+Findings (all about tests being less complete than claimed):
+1. The first three groupWoundSites tests didn't use the Dart inputs (they
+   exist in wound_sites_test.dart:29-58); test 2 was missing `leg-2` and the
+   latestCheck assertion.
+2. Appointment formatters (weekday, short weekday, month abbr, month year)
+   were untested.
+3. roundPercentsTo100's sum-to-100 loop was missing.
+4. The legacy `_calculateArea` equivalence grid was wrongly skipped
+   (legacyCalculateArea still exists as a test helper).
+
+Changed: all four ported exactly. Now 166 tests (several Dart cases became
+extra assertions inside existing tests).
+
+## 2026-11-21 · Stage 2 · round 2 · APPROVE
+
+Counts: lint 0/0 · typecheck clean · unit tests 166/166 (7 files) · Prettier clean.
+§13 fixtures: all nine match. Findings: none. Committed.
