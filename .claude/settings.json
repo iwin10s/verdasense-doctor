@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": { "NEXT_TELEMETRY_DISABLED": "1" },
+  "permissions": {
+    "deny": [
+      "Read(**/.env*)", "Read(!**/.env.example)",
+      "Edit(**/.env*)", "Edit(!**/.env.example)",
+      "Read(~/VerdaSense/**/.env*)", "Edit(~/VerdaSense/**/.env*)",
+      "Read(~/**/*.pem)", "Edit(~/**/*.pem)",
+      "Read(~/**/*.key)", "Edit(~/**/*.key)",
+      "Read(~/.ssh/**)", "Edit(~/.ssh/**)",
+      "Read(~/WoundSegmenter/**)", "Edit(~/WoundSegmenter/**)",
+      "Bash(sudo:*)", "Bash(rm -rf:*)", "Bash(rm -fr:*)",
+      "Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git push --force-with-lease:*)",
+      "Bash(git reset --hard:*)", "Bash(git rebase:*)", "Bash(git branch -D:*)",
+      "Bash(gh repo delete:*)", "Bash(npm publish:*)",
+      "Bash(supabase db push:*)", "Bash(supabase functions deploy:*)", "Bash(supabase link:*)",
+      "Bash(vercel:*)", "Bash(npx vercel:*)",
+      "Bash(sh:*)", "Bash(bash:*)", "Bash(zsh:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(npm install:*)", "Bash(npm i:*)", "Bash(npm add:*)",
+      "Bash(supabase start:*)", "Bash(supabase stop:*)",
+      "mcp__stitch__edit_screens", "mcp__stitch__apply_design_system",
+      "mcp__stitch__generate_screen_from_text", "mcp__stitch__generate_variants",
+      "mcp__stitch__update_project", "mcp__stitch__update_screen",
+      "mcp__stitch__create_project", "mcp__stitch__delete_project",
+      "mcp__stitch__create_design_system", "mcp__stitch__create_design_system_from_design_md",
+      "mcp__stitch__update_design_system", "mcp__stitch__upload_design_md"
+    ],
+    "allow": [
+      "Bash(npm run lint:*)", "Bash(npm run typecheck:*)", "Bash(npm run test:*)", "Bash(npm test:*)",
+      "Bash(npx playwright test:*)",
+      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)",
+      "Bash(git add:*)", "Bash(git commit:*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "allowWrite": ["~/.npm", "~/Library/Caches/ms-playwright"]
+    },
+    "network": {
+      "allowedDomains": [
+        "registry.npmjs.org",
+        "github.com", "api.github.com", "codeload.github.com", "objects.githubusercontent.com",
+        "playwright.azureedge.net", "playwright.download.prss.microsoft.com", "cdn.playwright.dev"
+      ]
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-paths.sh" }]
+      }
+    ]
+  }
+}

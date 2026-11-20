@@ -1,5 +1,14 @@
 # VerdaSense Clinic (doctor website): project rules for Claude
 
+## Scope
+- Goal: build the VerdaSense Clinic doctor website per architecture §9, one stage at a time.
+  Nothing outside the current stage.
+- Write only in `~/verdasense-doctor` and `~/VerdaSense/design/*.md`.
+- `~/VerdaSense` (everything else): read-only. `~/WoundSegmenter`: no access.
+- If a task seems to need anything else, stop and ask me.
+- Enforced by `.claude/settings.json` (permissions + Bash sandbox) and the PreToolUse hook
+  `.claude/hooks/guard-paths.sh` (tests: `./.claude/hooks/test-guard-paths.sh`).
+
 ## Project
 - Repo: `~/verdasense-doctor`. Older docs say `~/verdasense-clinic`; it's the same project.
 - Product name in all UI: **VerdaSense Clinic**. Never "HealingVision".
@@ -14,7 +23,7 @@
   (`projects/4574284195023507581`), read via the Stitch MCP.
 
 ## Phase: build (since 21 Nov 2026)
-- Follow the build order in architecture §9, one step at a time; stop after each step.
+- Follow the build order in architecture §9; stop only at the gates in Advisor loop.
 - Still no SQL applied to Supabase and no deploys without my OK (see Ask first).
 - New plan decisions go into the plan/architecture docs only after I approve them.
 
@@ -24,7 +33,7 @@
 - Supabase edge functions: writing, changing or deploying (including `list-clinic-events`).
 - Repository interfaces in `~/VerdaSense/packages/*_repository` and any patient-app change.
 - Layout geometry and image sizing in the app's ReferenceObjectScreen and BoundingBoxScreen.
-- `~/WoundSegmenter`: read-only reference; never edit or push it, never open env or secret files.
+- `~/WoundSegmenter`: no access (see Scope).
 - `.env` files, API keys, Vercel environment variables. Only the publishable Supabase key
   ever goes in the website; the secret key never does.
 - Adding a dependency (state the reason), committing or pushing.
@@ -73,10 +82,22 @@
   captions ≥ 12px. Never colour alone for status.
 - "—" only for missing numbers; missing names, dates or text hide their line.
 - No patient data in logs, analytics or error reports.
+- Fonts are self-hosted: font files live in the repo (`next/font/local`); no network font
+  fetch at build or run time.
 
 ## Every step (after "go")
 - Run lint, type-check and tests; no new errors or warnings.
 - Stop after each screen or batch of components and summarise: files changed, components
   used/created, anything that doesn't match Stitch.
-- Never commit unless I ask. Conventional subject (feat/fix/refactor/docs/test/chore),
-  ~50 chars, then at most 5 short bullets.
+- Commit locally after an advisor APPROVE (see Advisor loop). Conventional subject
+  (feat/fix/refactor/docs/test/chore), ~50 chars, then at most 5 short bullets.
+
+## Advisor loop
+- After every step (a component batch, a screen, a port), call the `build-advisor`
+  subagent with what you did and the diff.
+- FIX: fix it and call the advisor again. After 3 rounds on the same step, stop and ask me.
+- APPROVE: commit locally (conventional message) and start NEXT.
+- Stop and ask me on ASK_OWNER, a new dependency, any ask-first item, or the end of a
+  build stage (a numbered step in architecture §9). Never push without me.
+- Append each round to `docs/advisor-log.md`: date, step, verdict, findings, lint /
+  type / test counts, and what you changed. That's what I read when I come back.
