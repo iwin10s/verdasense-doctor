@@ -1,0 +1,45 @@
+import { RuleTester } from 'eslint';
+
+import rule from '@/eslint-rules/no-unknown-token-classes.js';
+
+// RuleTester picks up Vitest's global describe/it (globals: true).
+const tester = new RuleTester({
+  languageOptions: {
+    ecmaVersion: 2022,
+    sourceType: 'module',
+    parserOptions: { ecmaFeatures: { jsx: true } },
+  },
+});
+
+tester.run('no-unknown-token-classes', rule, {
+  valid: [
+    { code: '<p className="text-body-sm text-secondary bg-surface p-md gap-sm rounded-lg" />' },
+    {
+      code: '<p className="hover:bg-surface-subtle focus-visible:ring-2 ring-primary border border-border" />',
+    },
+    {
+      code: '<p className="w-sidebar h-touch min-w-0 w-full max-w-content size-avatar-md text-center" />',
+    },
+    {
+      code: '<p className="border-b border-divider rounded-full rounded-t-lg -mt-xs bg-primary/10" />',
+    },
+    { code: 'cn("px-md py-sm", isOn && "bg-primary text-on-primary")' },
+    {
+      code: 'cva("rounded-md", { variants: { tone: { danger: "bg-danger-bg text-danger border-danger-border" } } })',
+    },
+    { code: '<p className="flex items-center justify-between font-semibold truncate" />' },
+  ],
+  invalid: [
+    { code: '<p className="text-blue-500" />', errors: [{ messageId: 'unknown' }] },
+    { code: '<p className="p-13" />', errors: [{ messageId: 'unknown' }] },
+    { code: '<p className="w-72" />', errors: [{ messageId: 'unknown' }] },
+    { code: '<p className="rounded-3xl" />', errors: [{ messageId: 'unknown' }] },
+    { code: '<p className="tracking-wider" />', errors: [{ messageId: 'unknown' }] },
+    { code: '<p className="leading-loose" />', errors: [{ messageId: 'unknown' }] },
+    { code: '<p className="hover:bg-slate-200" />', errors: [{ messageId: 'unknown' }] },
+    {
+      code: 'cn("gap-4", "border-emerald-200")',
+      errors: [{ messageId: 'unknown' }, { messageId: 'unknown' }],
+    },
+  ],
+});

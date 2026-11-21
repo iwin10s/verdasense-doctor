@@ -87,3 +87,25 @@ extra assertions inside existing tests).
 
 Counts: lint 0/0 · typecheck clean · unit tests 166/166 (7 files) · Prettier clean.
 §13 fixtures: all nine match. Findings: none. Committed.
+
+## 2026-11-21 · Stage 3 batch 1 (foundations) · round 1 · FIX
+
+Counts: lint 0/0 · typecheck clean · tests 245/245 (17 files).
+Before the batch: closed stage-1 finding 4 (spacing = named tokens only;
+new lint rule no-unknown-token-classes). Installed the two pre-approved
+stage-3 packages (lucide-react 1.77.0, @testing-library/user-event 14.6.13);
+npm 11 left fsevents' optional install script unapproved (not needed).
+Stitch: "Patients" HTML unchanged since this session's first fetch (same file id).
+
+Findings:
+1. The Avatar gallery entry lacked the photo state.
+2. `tracking-wider` (Tailwind default, not a token); tracking/leading
+   defaults weren't reset or linted.
+
+Changed: gallery shows a neutral placeholder photo; `--tracking-*` and
+`--leading-*` reset; no-unknown-token-classes flags tracking-/leading-
+(2 new RuleTester cases); `tracking-wider` removed. Now 247 tests.
+
+## 2026-11-21 · Stage 3 batch 1 · round 2 · APPROVE
+
+Counts: lint 0/0 · typecheck clean · tests 247/247 (17 files). Findings: none. Committed.

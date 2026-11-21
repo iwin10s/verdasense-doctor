@@ -4,6 +4,7 @@ import nextTs from 'eslint-config-next/typescript';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
 import noArbitraryValues from './eslint-rules/no-arbitrary-values.js';
+import noUnknownTokenClasses from './eslint-rules/no-unknown-token-classes.js';
 
 export default defineConfig([
   ...nextVitals,
@@ -18,12 +19,18 @@ export default defineConfig([
   {
     plugins: {
       'simple-import-sort': simpleImportSort,
-      verdasense: { rules: { 'no-arbitrary-values': noArbitraryValues } },
+      verdasense: {
+        rules: {
+          'no-arbitrary-values': noArbitraryValues,
+          'no-unknown-token-classes': noUnknownTokenClasses,
+        },
+      },
     },
     rules: {
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
       'verdasense/no-arbitrary-values': 'error',
+      'verdasense/no-unknown-token-classes': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/ban-ts-comment': 'error',
       'no-restricted-imports': [

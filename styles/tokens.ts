@@ -60,16 +60,38 @@ export const typography = {
 /** px */
 export const radii = { sm: 4, md: 8, lg: 12, sheet: 24, full: 9999 } as const;
 
-/** px */
+/**
+ * Spacing and fixed sizes (px), used as Tailwind spacing names: `p-md`,
+ * `gap-sm`, `w-sidebar`, `h-touch`. Numeric spacing (`p-13`) doesn't exist.
+ * Gaps and padding follow the patient app's app_spacing.dart; sizes follow the
+ * Stitch layout (sidebar, top bar, panels) and the 40px touch target.
+ */
 export const spacing = {
+  none: 0,
+  '2xs': 2,
   xs: 4,
   sm: 8,
   smd: 12,
   md: 16,
+  page: 20,
   lg: 24,
   xl: 32,
-  page: 20,
-  gutter: 16,
+  '2xl': 48,
+  'icon-sm': 16,
+  'icon-md': 20,
+  'avatar-sm': 32,
+  'avatar-md': 40,
+  'avatar-lg': 48,
+  touch: 40,
+  input: 48,
+  'thumb-sm': 48,
+  'thumb-md': 64,
+  topbar: 64,
+  sidebar: 240,
+  'list-col': 360,
+  panel: 440,
+  dialog: 480,
+  content: 1280,
 } as const;
 
 /** Smallest allowed font sizes, checked by tests. */
