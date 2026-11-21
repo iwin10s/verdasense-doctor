@@ -561,3 +561,16 @@ Counts: lint 0/0 · typecheck clean · tests 516/516 (40 files) · Prettier
 clean · sandbox build + check:bundle OK. Nothing committed.
 
 Owner approved the fidelity images; Toast wording kept (plan §3 decision 33). Committed.
+
+## 2026-11-21 · Owner requests: sample date shift + logo · round 1 FIX, round 2 APPROVE
+
+Sample timelines shifted per patient (PATIENT_SHIFT_DAYS 0–31) so the roster
+shows varied dates. Round 1: no proof on the sample data itself; §13 doc
+now stale (note proposed, owner to approve); gallery logo had hex colours.
+Round 2: tests/fixtures/expected13.ts (EXPECTED + cellsOf, byte-identical
+expected values) and tests/sampleScenarios.test.ts: sample S1–S8 give the
+§13 area, delta, trend, change since exactly, since dates moved by the
+patient's shift. Logo: public/logo.svg used when present (HAS_LOGO env,
+checked at dev/build start); gallery placeholder from tokens.
+Counts: lint 0/0 · typecheck clean · tests 530/530 (41 files). e2e not run
+(sandbox).

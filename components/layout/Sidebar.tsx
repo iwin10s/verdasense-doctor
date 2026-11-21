@@ -6,6 +6,7 @@
  */
 import type { LucideIcon } from 'lucide-react';
 import { LogOut } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { Avatar } from '@/components/ui/Avatar';
@@ -20,6 +21,8 @@ export interface NavItem {
 
 export interface SidebarProps {
   items: readonly NavItem[];
+  /** Brand logo (decorative); text only when absent. */
+  logoSrc?: string | null;
   doctor: {
     name: string | null;
     specialty?: string | null;
@@ -29,13 +32,26 @@ export interface SidebarProps {
   onSignOut: () => void;
 }
 
-export function Sidebar({ items, doctor, onSignOut }: SidebarProps) {
+export function Sidebar({ items, doctor, onSignOut, logoSrc }: SidebarProps) {
   return (
     <aside className="sticky top-none flex h-screen w-sidebar shrink-0 flex-col justify-between border-r border-border bg-surface p-page">
       <div className="flex flex-col gap-lg">
-        <div className="flex flex-col">
-          <span className="text-body-md font-semibold text-heading">VerdaSense Clinic</span>
-          <span className="text-label-sm text-secondary">Clinic Portal</span>
+        <div className="flex items-center gap-smd">
+          {logoSrc && (
+            <Image
+              src={logoSrc}
+              alt=""
+              aria-hidden
+              width={32}
+              height={32}
+              unoptimized
+              className="size-avatar-sm shrink-0"
+            />
+          )}
+          <div className="flex flex-col">
+            <span className="text-body-md font-semibold text-heading">VerdaSense Clinic</span>
+            <span className="text-label-sm text-secondary">Clinic Portal</span>
+          </div>
         </div>
         <nav aria-label="Main">
           <ul className="flex flex-col gap-xs">

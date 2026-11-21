@@ -62,4 +62,18 @@ describe('AppShell, TopBar, PageHeader', () => {
     render(<PageHeader title="Patients" count={<span data-testid="count-skeleton" />} />);
     expect(screen.getByTestId('count-skeleton')).toBeInTheDocument();
   });
+  it('Sidebar shows a decorative logo only when given one', () => {
+    const { container, rerender } = render(
+      <Sidebar
+        items={items}
+        doctor={{ name: 'Dr. Aria' }}
+        onSignOut={() => {}}
+        logoSrc="/logo.svg"
+      />,
+    );
+    expect(container.querySelector('img[src="/logo.svg"]')).toHaveAttribute('alt', '');
+    rerender(<Sidebar items={items} doctor={{ name: 'Dr. Aria' }} onSignOut={() => {}} />);
+    expect(container.querySelector('img[src="/logo.svg"]')).toBeNull();
+    expect(container.textContent).toContain('VerdaSense Clinic');
+  });
 });

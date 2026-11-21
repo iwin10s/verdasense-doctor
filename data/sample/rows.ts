@@ -26,6 +26,23 @@ interface CheckSpec {
   hoursEarlier?: number;
 }
 
+/**
+ * Each patient's whole timeline sits this many days before now, so the roster
+ * shows varied last-check dates. Every check of a patient (and their notes)
+ * moves together, so intervals, areas, deltas and trends stay the §13 values.
+ */
+export const PATIENT_SHIFT_DAYS: Record<string, number> = {
+  'p-aisyah': 1,
+  'p-daniel': 3,
+  'p-priya': 6,
+  'p-grace': 10,
+  'p-lim': 0,
+  'p-farid': 15,
+  'p-kumar': 22,
+  'p-nadia': 31,
+};
+const shiftOf = (patient: string) => PATIENT_SHIFT_DAYS[patient] ?? 0;
+
 const mask = (rows: [number, number][]): CheckSpec[] =>
   rows.map(([daysAgo, maskCm2]) => ({ daysAgo, maskCm2 }));
 
@@ -274,13 +291,23 @@ export function woundRow(
 
 export function sampleWounds(now: Date): WoundRow[] {
   return PATIENT_SITES.flatMap(({ patient, site, scenario, checks }) =>
-    checks.map((spec, i) => woundRow(`${scenario}-${i}`, patient, site, spec, now)),
+    checks.map((spec, i) =>
+      woundRow(
+        `${scenario}-${i}`,
+        patient,
+        site,
+        { ...spec, daysAgo: spec.daysAgo + shiftOf(patient) },
+        now,
+      ),
+    ),
   );
 }
 
 /** Notes on some latest checks (N1: written by Aria, edited by Ben). */
 export function sampleNotes(now: Date): NoteRow[] {
-  const at = (daysAgo: number) => new Date(now.getTime() - daysAgo * DAY + HOUR).toISOString();
+  // An hour after the note's check, on the patient's shifted timeline.
+  const at = (patient: string, daysAgo: number) =>
+    new Date(now.getTime() - (daysAgo + shiftOf(patient)) * DAY + HOUR).toISOString();
   return [
     {
       id: 'n-1',
@@ -288,8 +315,8 @@ export function sampleNotes(now: Date): NoteRow[] {
       patient_id: 'p-aisyah',
       doctor_id: 'd-aria',
       body: 'Keep the foam dressing; change it daily.',
-      created_at: at(0),
-      updated_at: at(0),
+      created_at: at('p-aisyah', 0),
+      updated_at: at('p-aisyah', 0),
       updated_by: 'd-ben',
     },
     {
@@ -298,8 +325,8 @@ export function sampleNotes(now: Date): NoteRow[] {
       patient_id: 'p-priya',
       doctor_id: 'd-aria',
       body: 'No change this week. Send another check in 7 days.',
-      created_at: at(0),
-      updated_at: at(0),
+      created_at: at('p-priya', 0),
+      updated_at: at('p-priya', 0),
       updated_by: null,
     },
     {
@@ -308,8 +335,8 @@ export function sampleNotes(now: Date): NoteRow[] {
       patient_id: 'p-farid',
       doctor_id: 'd-ben',
       body: 'Healing well since the outline checks started.',
-      created_at: at(0),
-      updated_at: at(0),
+      created_at: at('p-farid', 0),
+      updated_at: at('p-farid', 0),
       updated_by: null,
     },
   ];

@@ -68,7 +68,12 @@ describe('FR_PAT_01: roster of all patients, values match §13', () => {
   });
   it('last upload uses lib/format (U+00A0 inside the date)', async () => {
     const row = (await sampleRoster()).find((r) => r.name === 'Daniel Tan')!;
-    expect(row.lastUploadText).toBe('20 Nov 2026');
+    // Daniel's timeline sits 3 days back (PATIENT_SHIFT_DAYS): 20 Nov − 3.
+    expect(row.lastUploadText).toBe('17\u00A0Nov\u00A02026');
+  });
+  it('last-check dates vary across the roster (shifted timelines)', async () => {
+    const dates = new Set((await sampleRoster()).map((r) => r.lastUploadText).filter(Boolean));
+    expect(dates.size).toBeGreaterThanOrEqual(6);
   });
 });
 

@@ -23,6 +23,7 @@ import {
 } from '@/components';
 import { formatDate, formatDayMonth } from '@/lib/format';
 import type { MeasuredAreaTrend } from '@/lib/measurement';
+import { colors } from '@/styles/tokens';
 
 const nav = (active: string) => [
   { label: 'Patients', href: '#patients', icon: Users, active: active === 'patients' },
@@ -33,6 +34,14 @@ const nav = (active: string) => [
     active: active === 'appointments',
   },
 ];
+
+// Neutral placeholder logo (the real one is the owner's public/logo.svg),
+// coloured from the tokens.
+const SAMPLE_LOGO =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="${colors.primary}"/><path d="M16 8v16M8 16h16" stroke="${colors['on-primary']}" stroke-width="4"/></svg>`,
+  );
 
 type Row = {
   id: string;
@@ -197,6 +206,7 @@ export function ShellPatientsSection() {
           <Sidebar
             items={nav('appointments')}
             doctor={{ name: 'Dr. Ben', specialty: null, initials: 'B' }}
+            logoSrc={SAMPLE_LOGO}
             onSignOut={() => {}}
           />
         </div>

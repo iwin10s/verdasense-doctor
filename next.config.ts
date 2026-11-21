@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
 import type { NextConfig } from 'next';
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants';
 
@@ -28,7 +31,12 @@ export default function nextConfig(phase: string): NextConfig {
     pageExtensions: phase === PHASE_DEVELOPMENT_SERVER ? DEV_PAGE_EXTENSIONS : PROD_PAGE_EXTENSIONS,
     // Inlined into server and client code, so the sample branch is dead code
     // (and dropped) in any build that doesn't use it.
-    env: { DATA_SOURCE: dataSource },
+    // HAS_LOGO: public/logo.svg exists (owner-supplied). Checked when the
+    // server or build starts, so add the file and restart `next dev`.
+    env: {
+      DATA_SOURCE: dataSource,
+      HAS_LOGO: existsSync(path.join(process.cwd(), 'public/logo.svg')) ? '1' : '0',
+    },
     // Lets sandboxed or e2e runs use their own build folder instead of the
     // owner's .next (a sandboxed Turbopack run can leave a failed task in the
     // cache). Default .next.
