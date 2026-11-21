@@ -13,6 +13,7 @@ import { Breadcrumbs, ChipGroup, Skeleton, StateView, Tabs } from '@/components'
 import { DataError } from '@/data/types';
 import { ChecksTab } from '@/features/patient-detail/components/ChecksTab';
 import { PatientHeaderCard } from '@/features/patient-detail/components/PatientHeaderCard';
+import { ProgressTab } from '@/features/patient-detail/components/ProgressTab';
 import { detailCopy as copy } from '@/features/patient-detail/copy';
 import { useLiveChecks } from '@/features/patient-detail/hooks/useLiveChecks';
 import { usePatientBundle } from '@/features/patient-detail/hooks/usePatientDetail';
@@ -140,6 +141,8 @@ export function PatientDetailScreen({ patientId }: { patientId: string }) {
               selectedId={selectedId}
               onSelect={(id) => setParams({ site: site.site, check: id })}
             />
+          ) : tab === 'progress' ? (
+            <ProgressTab patientId={patientId} site={site} now={bundle.data.now} />
           ) : (
             <StateView kind="empty" title={copy.tabs[tab]} message={copy.comingNext} />
           )}

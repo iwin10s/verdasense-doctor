@@ -88,6 +88,7 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
     clinic: { get: async () => parseClinicRow(SAMPLE_CLINIC) },
     storage: { imagesFor: async (check) => sampleImages(check) },
     live: { subscribe: onLiveEvent },
+    clock: { now: () => store.now },
   };
 }
 

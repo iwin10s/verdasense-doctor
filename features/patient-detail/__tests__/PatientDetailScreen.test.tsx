@@ -249,3 +249,99 @@ describe('Patient detail · Checks tab', () => {
     expect(screen.queryByText(/New check from/)).toBeNull();
   });
 });
+
+describe('Patient detail · Progress tab', () => {
+  const chartRows = () =>
+    within(screen.getByRole('table', { name: 'Wound size by check' })).getAllByRole('row').length -
+    1;
+
+  it('S1: summary (trend, change since, checks), chart points, tissue history, timeline with legend', async () => {
+    renderScreen('p-aisyah', { search: 'tab=progress' });
+    const summary = await screen.findByRole('region', { name: 'Progress summary' });
+    expect(screen.getByRole('tab', { name: 'Progress' })).toHaveAttribute('aria-selected', 'true');
+    expect(textOf(summary)).toContain('Getting smaller');
+    expect(textOf(summary)).toContain('25.2 cm² → 16.8 cm²');
+    expect(textOf(summary)).toContain('Change since 15 Oct: ↓ 33.3% smaller');
+    expect(textOf(summary)).toContain('6 checks');
+    expect(screen.getByRole('heading', { name: 'Wound area (cm²)' })).toBeInTheDocument();
+    expect(chartRows()).toBe(6);
+    const tissue = screen.getByRole('region', { name: 'Tissue composition' });
+    expect(textOf(tissue)).toContain('(Latest)');
+    expect(textOf(tissue)).toContain('(Baseline)');
+    expect(textOf(tissue)).toContain('Granulation +30 pts since 15 Oct');
+    const timeline = screen.getByRole('region', { name: 'Tissue map timeline' });
+    expect(
+      within(timeline)
+        .getAllByRole('listitem')
+        .filter((li) => li.closest('ol')),
+    ).toHaveLength(6);
+    expect(textOf(timeline)).toMatch(/Granulation.*Slough.*Necrotic/);
+    expect(textOf(timeline)).toContain('6 serial checks');
+    expect(document.body.textContent).not.toMatch(
+      /Healing trend|Based on the last|Total reduction|overall|Records|Not enough data|% since baseline/,
+    );
+  });
+  it('"Change since" uses the injected clock, not the wall clock (system time in 2027)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-02-01T00:00:00Z'));
+    try {
+      renderScreen('p-aisyah', { search: 'tab=progress' });
+      const summary = await screen.findByRole('region', { name: 'Progress summary' });
+      expect(textOf(summary)).toContain('Change since 15 Oct: ↓ 33.3% smaller');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('S4 one check: "Not enough checks yet", "—" change, one-check chart note', async () => {
+    renderScreen('p-lim', { search: 'tab=progress' });
+    const summary = await screen.findByRole('region', { name: 'Progress summary' });
+    expect(textOf(summary)).toContain('Not enough checks yet');
+    expect(textOf(summary)).toContain('Change since first check: —');
+    expect(
+      screen.getByText('One check so far. The line appears after the next check.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Tissue change appears after the next check with a tissue result.'),
+    ).toBeInTheDocument();
+  });
+  it('S8: the latest check without tissue is marked in the timeline', async () => {
+    renderScreen('p-nadia', { search: 'tab=progress' });
+    const timeline = await screen.findByRole('region', { name: 'Tissue map timeline' });
+    expect(within(timeline).getByText('Tissue unavailable')).toBeInTheDocument();
+  });
+  it('S7 no scale: chart title in px²', async () => {
+    renderScreen('p-kumar', { search: 'tab=progress' });
+    expect(await screen.findByRole('heading', { name: 'Wound area (px²)' })).toBeInTheDocument();
+  });
+  it('site chips switch the whole tab (FR_HEA_04); "Unnamed wound" for the stored default', async () => {
+    renderScreen('p-aisyah', { search: 'tab=progress' });
+    await screen.findByRole('region', { name: 'Progress summary' });
+    await userEvent.click(screen.getByRole('radio', { name: 'Unnamed wound (2 checks)' }));
+    await waitFor(() => expect(chartRows()).toBe(2));
+    expect(textOf(screen.getByRole('region', { name: 'Progress summary' }))).toContain('2 checks');
+    expect(screen.getByRole('tab', { name: 'Progress' })).toHaveAttribute('aria-selected', 'true');
+  });
+  it('live check: new chart point and timeline item in place, tab and open panel kept (FR_HEA_05)', async () => {
+    renderScreen('p-aisyah', { search: 'tab=progress' });
+    await screen.findByRole('region', { name: 'Progress summary' });
+    await userEvent.click(screen.getByRole('button', { name: 'Patient profile' }));
+    await screen.findByRole('dialog', { name: 'Patient profile' });
+    act(() =>
+      fireSampleCheck(store.current!, new Date(NOW.getTime() + 3600_000), {
+        patient: 'p-aisyah',
+        site: 'Left leg',
+        maskCm2: 15.9,
+      }),
+    );
+    await waitFor(() => expect(chartRows()).toBe(7));
+    const timeline = screen.getByRole('region', { name: 'Tissue map timeline' });
+    expect(
+      within(timeline)
+        .getAllByRole('listitem')
+        .filter((li) => li.closest('ol')),
+    ).toHaveLength(7);
+    expect(screen.getByRole('tab', { name: 'Progress' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('dialog', { name: 'Patient profile' })).toBeInTheDocument();
+    expect(screen.getByText('New check from Aisyah Rahman · Left leg')).toBeInTheDocument();
+  });
+});

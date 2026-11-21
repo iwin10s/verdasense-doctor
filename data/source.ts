@@ -6,6 +6,7 @@
  */
 import type { ChecksRepository } from '@/data/checks';
 import type { ClinicRepository } from '@/data/clinic';
+import { type Clock, systemClock } from '@/data/clock';
 import type { NotesRepository } from '@/data/notes';
 import type { PatientsRepository } from '@/data/patients';
 import type { LiveFeed } from '@/data/realtime';
@@ -22,6 +23,7 @@ export interface Repositories {
   clinic: ClinicRepository;
   storage: StorageRepository;
   live: LiveFeed;
+  clock: Clock;
 }
 
 let cached: Promise<Repositories> | null = null;
@@ -51,6 +53,7 @@ function supabasePending(): Repositories {
     doctors: { list: fail },
     clinic: { get: fail },
     storage: { imagesFor: fail },
+    clock: systemClock,
     session: { currentDoctor: fail, signOut: fail },
     live: { subscribe: () => () => {} },
   };

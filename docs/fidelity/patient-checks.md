@@ -48,7 +48,7 @@ which renders it.
 | # | Difference | Reason |
 |---|---|---|
 | 8 | Placeholder thumbnails and images (pink ellipse), not photos | Sample data: neutral placeholder SVGs from tokens (§2.2); real photos come from signed URLs |
-| 9 | Different dates, times, areas; six checks | Sample data = §13 S1 / S8 on shifted timelines; times relative to now (§2.2 Clock) |
+| 9 | Different dates, times, areas and tissue summaries ("Granulation 65%" down to 35% on older checks); six checks | Sample data = §13 S1 / S8 on shifted timelines, tissue varying per check (added for the Progress tab; `patient-checks.png` and `-bottom.png` recaptured then); times relative to now (§2.2 Clock) |
 | 10 | "Granulation 65%" in neutral text (Wing Teng: selected row in success green) | §11 "Granulation 65% in success green" row |
 | 11 | Review chip under the area on every row (No Tissue Result: chip top-right, tissue summary below it) | One `CheckListRow` layout, as in Wing Teng (the main screen) |
 | 12 | "Note added · Dr. Aria" (Stitch "Note added") | Doctor name from data (CLAUDE.md "Dr. " + display name) |

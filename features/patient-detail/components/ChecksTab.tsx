@@ -9,7 +9,7 @@ import { CheckListRow } from '@/components';
 import type { Check, Doctor, DoctorNote } from '@/data/types';
 import { CheckDetailPanel } from '@/features/patient-detail/components/CheckDetailPanel';
 import { detailCopy as copy } from '@/features/patient-detail/copy';
-import { useCheckImages } from '@/features/patient-detail/hooks/usePatientDetail';
+import { useCheckImageState } from '@/features/patient-detail/hooks/usePatientDetail';
 import { checkDetail, checkRows } from '@/features/patient-detail/model';
 import type { WoundSiteSummary } from '@/lib/measurement';
 
@@ -31,13 +31,8 @@ export function ChecksTab({
   onSelect,
 }: ChecksTabProps) {
   const rows = checkRows(site, notes, doctors);
-  const images = useCheckImages(patientId, site.checks as Check[]);
+  const { imagesOf, loadingFor } = useCheckImageState(patientId, site.checks as Check[]);
   const detail = checkDetail(site, selectedId) ?? checkDetail(site, rows[0]!.id)!;
-  // A check whose images aren't in hand yet is loading, not missing: the
-  // previous site's images stay as placeholder data while this site's load.
-  const imagesOf = (id: string) => images.data?.[id] ?? null;
-  const loadingFor = (id: string) =>
-    !imagesOf(id) && (images.isPending || images.isPlaceholderData || images.isFetching);
   return (
     <div className="flex flex-col items-start gap-md lg:flex-row">
       <section

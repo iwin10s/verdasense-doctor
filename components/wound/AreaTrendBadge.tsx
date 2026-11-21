@@ -2,7 +2,8 @@
  * AreaTrendBadge (mirrors the app's AreaTrendBadge): the only trend copy
  * (architecture §2.4). Getting smaller (success), No clear change, Getting
  * larger (warning chip, as in Stitch), Not enough checks yet. Always an icon
- * plus the word; never colour alone.
+ * plus the word; never colour alone. `lg` is the Progress summary's headline
+ * size (Stitch "Patient Detail - Progress Tab").
  */
 import { ArrowRight, Clock, type LucideIcon, TrendingDown, TrendingUp } from 'lucide-react';
 
@@ -21,9 +22,11 @@ const STYLES: Record<MeasuredAreaTrend, { icon: LucideIcon; className: string }>
 
 export function AreaTrendBadge({
   trend,
+  size = 'md',
   className,
 }: {
   trend: MeasuredAreaTrend;
+  size?: 'md' | 'lg';
   className?: string;
 }) {
   const s = STYLES[trend];
@@ -33,10 +36,14 @@ export function AreaTrendBadge({
       className={cn(
         'inline-flex items-center gap-xs text-label-md whitespace-nowrap',
         s.className,
+        size === 'lg' && 'gap-sm text-headline-md',
         className,
       )}
     >
-      <Icon aria-hidden className="size-icon-sm shrink-0" />
+      <Icon
+        aria-hidden
+        className={cn('shrink-0', size === 'lg' ? 'size-icon-md' : 'size-icon-sm')}
+      />
       {TREND_LABELS[trend]}
     </span>
   );

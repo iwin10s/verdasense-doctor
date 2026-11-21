@@ -609,3 +609,22 @@ Counts: lint 0/0 · typecheck clean · tests 554/554 (43 files).
 No findings. Committed as "feat: add patient detail Checks tab".
 Counts: lint 0/0 · typecheck clean · tests 554/554 (43 files) · sandbox
 webpack build + check-no-sample OK. e2e and Turbopack build: owner.
+
+## 2026-11-21 · Stage 4 · Patient detail Progress tab · round 1 FIX
+
+Built the Progress tab on sample data (summary strip, WoundSizeChart,
+TissueHistoryList, TissueMapTimeline; fidelity patient-progress*.png + .md).
+Sample tissue now varies per check (areas unchanged; Checks pairs recaptured).
+Findings: (1) `now={new Date()}` in render, not the §2.2 Clock; (2) three
+visible differences missing from patient-progress.md; (3) hard-coded
+aria-label. Changes: data/clock.ts (`Clock`, `systemClock`), `clock` on
+Repositories (sample: store.now), the bundle carries `now`; test with the
+system time in 2027 still shows "Change since 15 Oct" (fails with
+new Date()); sample clock test; differences #27–29 added; label in copy.ts.
+Counts: lint 0/0 · typecheck clean · tests 572/572 (44 files).
+
+## 2026-11-21 · Stage 4 · Patient detail Progress tab · round 2 APPROVE
+
+No findings. Committed as "feat: add patient detail Progress tab".
+Counts: lint 0/0 · typecheck clean · tests 572/572 (44 files) · sandbox
+webpack build + check-no-sample OK (round 1). e2e and Turbopack: owner.

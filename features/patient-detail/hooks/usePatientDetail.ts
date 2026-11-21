@@ -30,3 +30,16 @@ export function useCheckImages(patientId: string, checks: readonly Check[]) {
     placeholderData: keepPreviousData,
   });
 }
+
+/**
+ * Per-check images with loading kept apart from missing: a check whose images
+ * aren't in hand yet is loading while the query is pending, showing the
+ * previous key's data (site switch, live check) or fetching.
+ */
+export function useCheckImageState(patientId: string, checks: readonly Check[]) {
+  const images = useCheckImages(patientId, checks);
+  const imagesOf = (id: string) => images.data?.[id] ?? null;
+  const loadingFor = (id: string) =>
+    !imagesOf(id) && (images.isPending || images.isPlaceholderData || images.isFetching);
+  return { imagesOf, loadingFor };
+}

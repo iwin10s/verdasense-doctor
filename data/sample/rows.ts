@@ -24,6 +24,13 @@ interface CheckSpec {
   pixelsPerCm?: number | null;
   /** Shift within the day (e.g. two sites checked the same day). */
   hoursEarlier?: number;
+  /**
+   * Checks after this one in its scenario (0 = latest). Older checks have
+   * less granulation, so the Progress tab shows tissue changing over time:
+   * latest 65/25/10, then −6 / +4 / +2 points per earlier check (five back:
+   * 35/45/20, as in Stitch "Patient Detail - Progress Tab"). Areas unaffected.
+   */
+  checksAfter?: number;
 }
 
 /**
@@ -267,6 +274,8 @@ export const SAMPLE_CLINIC = { name: 'Demo Clinic', address: '1 Demo Street, Kua
 /** The sample signed-in doctor (architecture §2.2). */
 export const SAMPLE_SIGNED_IN = 'd-aria';
 
+const tissueStep = (spec: CheckSpec) => Math.min(spec.checksAfter ?? 0, 5);
+
 export function woundRow(
   id: string,
   patient: string,
@@ -291,9 +300,9 @@ export function woundRow(
         : {
             total_pixels: Math.round(spec.maskCm2 * scale * scale),
             tissues: {
-              granulation: { percent: 65 },
-              slough: { percent: 25 },
-              necrotic: { percent: 10 },
+              granulation: { percent: 65 - 6 * tissueStep(spec) },
+              slough: { percent: 25 + 4 * tissueStep(spec) },
+              necrotic: { percent: 10 + 2 * tissueStep(spec) },
             },
           },
     created_at: created.toISOString(),
@@ -307,7 +316,7 @@ export function sampleWounds(now: Date): WoundRow[] {
         `${scenario}-${i}`,
         patient,
         site,
-        { ...spec, daysAgo: spec.daysAgo + shiftOf(patient) },
+        { ...spec, daysAgo: spec.daysAgo + shiftOf(patient), checksAfter: checks.length - 1 - i },
         now,
       ),
     ),

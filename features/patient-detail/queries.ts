@@ -19,7 +19,7 @@ export async function fetchPatientBundle(patientId: string) {
     repos.doctors.list(),
     repos.clinic.get(),
   ]);
-  return { patient, checks, notes, doctors, clinic };
+  return { patient, checks, notes, doctors, clinic, now: repos.clock.now() };
 }
 
 export async function fetchCheckImages(checks: readonly Check[]) {
