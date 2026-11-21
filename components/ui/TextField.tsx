@@ -14,6 +14,8 @@ import { cn } from '@/lib/cn';
 
 interface BaseProps {
   label: string;
+  /** Keeps the label for screen readers only (a visible heading names the field). */
+  hideLabel?: boolean;
   hint?: string;
   error?: string | null;
   icon?: LucideIcon;
@@ -38,7 +40,7 @@ const fieldBase =
 export function TextField(props: TextFieldProps) {
   const id = useId();
   const [visible, setVisible] = useState(false);
-  const { label, hint, error, icon: Icon, className } = props;
+  const { label, hideLabel, hint, error, icon: Icon, className } = props;
   const own = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   const describedBy = [props['aria-describedby'], own].filter(Boolean).join(' ') || undefined;
   const border = error
@@ -49,6 +51,7 @@ export function TextField(props: TextFieldProps) {
   if (props.kind === 'multiline') {
     const {
       label: _l,
+      hideLabel: _hl,
       hint: _h,
       error: _e,
       icon: _i,
@@ -80,6 +83,7 @@ export function TextField(props: TextFieldProps) {
   } else {
     const {
       label: _l,
+      hideLabel: _hl,
       hint: _h,
       error: _e,
       icon: _i,
@@ -131,7 +135,7 @@ export function TextField(props: TextFieldProps) {
 
   return (
     <div className={cn('flex flex-col gap-xs', className)}>
-      <label htmlFor={id} className="text-label-md text-heading">
+      <label htmlFor={id} className={cn('text-label-md text-heading', hideLabel && 'sr-only')}>
         {label}
       </label>
       {control}

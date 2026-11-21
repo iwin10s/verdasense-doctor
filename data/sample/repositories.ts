@@ -4,13 +4,15 @@
  */
 import { parseWoundRow } from '@/data/checks';
 import { parseClinicRow } from '@/data/clinic';
-import { parseNoteRow } from '@/data/notes';
+import { type NoteRow, parseNoteRow } from '@/data/notes';
 import { parsePatientRow } from '@/data/patients';
+import { NO_RECOMMENDATION, parseSnapshotRow } from '@/data/recommendations';
 import { currentScenario, emitLiveEvent, onLiveEvent } from '@/data/sample/controller';
 import { sampleImages } from '@/data/sample/images';
 import {
   SAMPLE_CLINIC,
   SAMPLE_DOCTORS,
+  SAMPLE_RECOMMENDATIONS,
   SAMPLE_SIGNED_IN,
   SAMPLE_USERS,
   sampleNotes,
@@ -35,11 +37,13 @@ async function respond<T>(value: () => T, emptyValue: T): Promise<T> {
 export interface SampleStore {
   now: Date;
   wounds: ReturnType<typeof sampleWounds>;
+  /** Mutable: saving a note writes here (one note per check). */
+  notes: NoteRow[];
   liveCount: number;
 }
 
 export function createSampleStore(now: Date = new Date()): SampleStore {
-  return { now, wounds: sampleWounds(now), liveCount: 0 };
+  return { now, wounds: sampleWounds(now), notes: sampleNotes(now), liveCount: 0 };
 }
 
 let shared: SampleStore | null = null;
@@ -69,15 +73,35 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
         respond(() => store.wounds.filter((w) => w.user_id === id).map(parseWoundRow), []),
     },
     notes: {
-      listForClinic: () => respond(() => sampleNotes(store.now).map(parseNoteRow), []),
+      listForClinic: () => respond(() => store.notes.map(parseNoteRow), []),
       listForPatient: (id) =>
-        respond(
-          () =>
-            sampleNotes(store.now)
-              .filter((n) => n.patient_id === id)
-              .map(parseNoteRow),
-          [],
-        ),
+        respond(() => store.notes.filter((n) => n.patient_id === id).map(parseNoteRow), []),
+      save: async ({ patientId, checkId, body }) => {
+        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        if (currentScenario() === 'save-error') throw new DataError('Network');
+        const at = store.now.toISOString();
+        const existing = store.notes.find((n) => String(n.wound_id) === checkId);
+        if (existing) {
+          Object.assign(existing, {
+            body: body.trim(),
+            updated_at: at,
+            updated_by: SAMPLE_SIGNED_IN,
+          });
+          return parseNoteRow(existing);
+        }
+        const row: NoteRow = {
+          id: `n-saved-${store.notes.length + 1}`,
+          wound_id: checkId,
+          patient_id: patientId,
+          doctor_id: SAMPLE_SIGNED_IN,
+          body: body.trim(),
+          created_at: at,
+          updated_at: at,
+          updated_by: null,
+        };
+        store.notes.push(row);
+        return parseNoteRow(row);
+      },
     },
     session: {
       currentDoctor: async () =>
@@ -87,6 +111,16 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
     doctors: { list: async () => SAMPLE_DOCTORS.map(parseDoctorRow) },
     clinic: { get: async () => parseClinicRow(SAMPLE_CLINIC) },
     storage: { imagesFor: async (check) => sampleImages(check) },
+    recommendations: {
+      latestForCheck: (checkId) =>
+        respond(
+          () =>
+            parseSnapshotRow(
+              SAMPLE_RECOMMENDATIONS[checkId.slice(0, checkId.lastIndexOf('-'))] ?? null,
+            ),
+          NO_RECOMMENDATION,
+        ),
+    },
     live: { subscribe: onLiveEvent },
     clock: { now: () => store.now },
   };

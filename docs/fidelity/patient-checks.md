@@ -30,7 +30,7 @@ which renders it.
 
 | # | Difference | Reason |
 |---|---|---|
-| 1 | No sidebar logo; lucide icons; "Dr. Aria / Wound care" with initials | Patients #1–3: logo used once `public/logo.svg` exists; §1 one icon set; sample doctor (§2.2) |
+| 1 | No sidebar logo; lucide icons; "Dr. Aria / Wound care" with initials | Patients #1–3: logo used once `public/logo.svg` exists; §1 one icon set; sample doctor (§2.2) — **Since 22 Nov 2026** the sidebar shows the owner's logo (`public/logo/logo.webp`); these images were captured before it and not retaken (the screen now allows only 1280 × 691; see `patient-notes.png` for the logo) |
 | 2 | Sidebar footer visible | Capture height 747px (Patients #4) |
 
 ### Header, site chips, tabs
@@ -48,7 +48,7 @@ which renders it.
 | # | Difference | Reason |
 |---|---|---|
 | 8 | Placeholder thumbnails and images (pink ellipse), not photos | Sample data: neutral placeholder SVGs from tokens (§2.2); real photos come from signed URLs |
-| 9 | Different dates, times, areas and tissue summaries ("Granulation 65%" down to 35% on older checks); six checks | Sample data = §13 S1 / S8 on shifted timelines, tissue varying per check (added for the Progress tab; `patient-checks.png` and `-bottom.png` recaptured then); times relative to now (§2.2 Clock) |
+| 9 | Different dates, times, areas and tissue summaries ("Granulation 65%" down to 35% on older checks); six checks | Sample data = §13 S1 / S8 on shifted timelines, tissue varying per check (added for the Progress tab) and notes on two older S1 checks (added for the Notes tab, so those rows read "Note added · Dr. Aria / Dr. Ben"); `patient-checks.png` and `-bottom.png` recaptured after each; times relative to now (§2.2 Clock) |
 | 10 | "Granulation 65%" in neutral text (Wing Teng: selected row in success green) | §11 "Granulation 65% in success green" row |
 | 11 | Review chip under the area on every row (No Tissue Result: chip top-right, tissue summary below it) | One `CheckListRow` layout, as in Wing Teng (the main screen) |
 | 12 | "Note added · Dr. Aria" (Stitch "Note added") | Doctor name from data (CLAUDE.md "Dr. " + display name) |

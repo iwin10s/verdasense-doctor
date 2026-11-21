@@ -1,5 +1,5 @@
 /**
- * The patient-detail Checks and Progress tabs as plain values (pure, unit-tested). Wound
+ * The patient-detail Checks, Progress and Notes tabs as plain values (pure, unit-tested). Wound
  * sites, check rows and the selected check's measurements all come from
  * lib/measurement (the app's rules), formatted with lib/format.
  */
@@ -10,6 +10,7 @@ import {
   formatChangeSince,
   formatDate,
   formatDateCompact,
+  formatDateTime,
   formatDayMonth,
   formatDoctorName,
   formatTime,
@@ -263,3 +264,92 @@ export const checksCount = countText;
 
 /** "6 serial checks" (Stitch tissue footer and timeline). */
 export const serialChecks = (n: number) => `${n} serial ${n === 1 ? 'check' : 'checks'}`;
+
+// ---------------------------------------------------------------------------
+// Notes tab (FR_REC_01–05)
+
+export interface CheckSummaryView {
+  checkId: string;
+  /** "14 Oct 2026" */
+  date: string | null;
+  /** "14 Oct 2026, 10:12 AM" */
+  dateTime: string | null;
+  area: string;
+  site: string;
+  /** "65% granulation"; null without a tissue result. */
+  tissueLabel: string | null;
+}
+
+export function checkSummary(site: WoundSiteSummary, checkId: string): CheckSummaryView {
+  const check = (site.checks.find((c) => c.id === checkId) ?? site.checks[0]) as Check;
+  return {
+    checkId: check.id,
+    date: check.createdAt ? formatDate(check.createdAt) : null,
+    dateTime: check.createdAt ? formatDateTime(check.createdAt) : null,
+    area: areaText(check),
+    site: woundSiteLabel(site.site),
+    tissueLabel: check.tissue ? `${percentsOf(check.tissue)[0]}% granulation` : null,
+  };
+}
+
+export interface NoteView {
+  checkId: string;
+  body: string;
+  notedAt: string;
+  author: string | null;
+  checkDate: string | null;
+  area: string;
+  /** "Dr. Ben" when edited by a doctor, else null. */
+  editedBy: string | null;
+  /** "8 Oct 2026" (list) — the edit date when edited. */
+  editedAt: string | null;
+  /** "15 Oct 2026, 9:40 AM": last save (edit, or creation). */
+  lastSaved: string;
+}
+
+const noteView = (
+  note: DoctorNote,
+  check: Check | undefined,
+  doctors: readonly Doctor[],
+): NoteView => {
+  const nameOf = (id: string) => formatDoctorName(doctors.find((d) => d.id === id)?.displayName);
+  return {
+    checkId: note.checkId,
+    body: note.body,
+    notedAt: formatDateTime(note.createdAt),
+    author: nameOf(note.doctorId),
+    checkDate: check?.createdAt ? formatDate(check.createdAt) : null,
+    area: check ? areaText(check) : '—',
+    editedBy: note.updatedBy ? nameOf(note.updatedBy) : null,
+    editedAt: note.updatedBy ? formatDate(note.updatedAt) : null,
+    lastSaved: formatDateTime(note.updatedAt),
+  };
+};
+
+/** The note on this check (one per check), or null. */
+export function noteFor(
+  site: WoundSiteSummary,
+  notes: readonly DoctorNote[],
+  doctors: readonly Doctor[],
+  checkId: string,
+): NoteView | null {
+  const note = notes.find((n) => n.checkId === checkId);
+  const check = site.checks.find((c) => c.id === checkId) as Check | undefined;
+  return note ? noteView(note, check, doctors) : null;
+}
+
+/** Notes on this site's other checks, newest check first. */
+export function previousNotes(
+  site: WoundSiteSummary,
+  notes: readonly DoctorNote[],
+  doctors: readonly Doctor[],
+  exceptCheckId: string,
+): NoteView[] {
+  return site.checks
+    .filter((c) => c.id !== exceptCheckId)
+    .map((c) => ({ check: c as Check, note: notes.find((n) => n.checkId === c.id) }))
+    .filter((x): x is { check: Check; note: DoctorNote } => x.note !== undefined)
+    .map(({ check, note }) => noteView(note, check, doctors));
+}
+
+export const notesCount = (n: number) => `${n} ${n === 1 ? 'note' : 'notes'}`;

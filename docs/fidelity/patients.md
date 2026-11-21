@@ -25,7 +25,7 @@ state was captured with animations switched off (the skeleton pulses).
 
 | # | Difference | Reason |
 |---|---|---|
-| 1 | Sidebar has no logo image | **Open:** logo asset not supplied (open question since batch 2) |
+| 1 | Sidebar has no logo image | Logo asset not supplied when captured — **Since 22 Nov 2026** the sidebar shows the owner's logo (`public/logo/logo.webp`); these images were captured before it and not retaken (the screen now allows only 1280 × 691; see `patient-notes.png` for the logo) |
 | 2 | Icons are lucide, not Material Symbols | Architecture §1: one icon set (`lucide-react`) |
 | 3 | Signed-in doctor "Dr. Aria / Wound care" with initials, not "Dr. Saw / Wound Care" with a photo | Sample signed-in doctor, neutral demo data (§2.2, CLAUDE.md) |
 | 4 | Sidebar footer visible at the bottom of the capture | Capture height 747px (Stitch frame 1024px); same layout, sidebar pinned to the window |

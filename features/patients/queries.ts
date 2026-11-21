@@ -1,11 +1,9 @@
 /** Query keys and query functions for the Patients feature (architecture §2.9). */
 import { repositories } from '@/data/source';
 import { buildRoster } from '@/features/patients/roster';
+import { patientKeys } from '@/lib/queryKeys';
 
-export const patientKeys = {
-  all: ['patients'] as const,
-  roster: () => [...patientKeys.all, 'roster'] as const,
-};
+export { patientKeys };
 
 export async function fetchRoster() {
   const repos = await repositories();

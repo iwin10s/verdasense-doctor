@@ -8,6 +8,7 @@
 import type { WoundRow } from '@/data/checks';
 import type { NoteRow } from '@/data/notes';
 import type { UserRow } from '@/data/patients';
+import type { SnapshotRow } from '@/data/recommendations';
 import type { DoctorRow } from '@/data/session';
 
 const PPC = 40;
@@ -350,6 +351,26 @@ export function sampleNotes(now: Date): NoteRow[] {
       updated_by: null,
     },
     {
+      id: 'n-4',
+      wound_id: 'S1-3',
+      patient_id: 'p-aisyah',
+      doctor_id: 'd-aria',
+      body: 'Wound edges look healthier. Keep the leg raised when sitting.',
+      created_at: at('p-aisyah', 14),
+      updated_at: at('p-aisyah', 14),
+      updated_by: null,
+    },
+    {
+      id: 'n-5',
+      wound_id: 'S1-2',
+      patient_id: 'p-aisyah',
+      doctor_id: 'd-ben',
+      body: 'Dressing changed as planned. Pain is lower than last week.',
+      created_at: at('p-aisyah', 21),
+      updated_at: at('p-aisyah', 21),
+      updated_by: null,
+    },
+    {
       id: 'n-3',
       wound_id: 'S6-5',
       patient_id: 'p-farid',
@@ -361,3 +382,31 @@ export function sampleNotes(now: Date): NoteRow[] {
     },
   ];
 }
+
+/**
+ * Saved AI recommendations by scenario (N3): S1 and S6 ready, S2 held back by
+ * the safety check, S3a failed; every other check has none. Neutral demo text.
+ */
+export const SAMPLE_RECOMMENDATIONS: Record<string, SnapshotRow> = {
+  S1: {
+    status: 'ready',
+    recommendation: {
+      dressing_categories: [{ code: 'foam', name: 'Foam dressing' }],
+      explanation: 'Suited to moderate fluid and mostly healthy tissue.',
+      cautions: [],
+    },
+  },
+  S6: {
+    status: 'ready',
+    recommendation: {
+      dressing_categories: [
+        { code: 'hydrocolloid', name: 'Hydrocolloid' },
+        { code: 'foam', name: 'Foam dressing' },
+      ],
+      explanation: 'Low fluid and a clean wound bed.',
+      cautions: ['Check the skin around the wound at each change.'],
+    },
+  },
+  S2: { status: 'safety_blocked', recommendation: null },
+  S3a: { status: 'failed', recommendation: null },
+};

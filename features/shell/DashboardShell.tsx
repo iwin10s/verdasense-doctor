@@ -15,6 +15,8 @@ import { repositories } from '@/data/source';
 import { shellCopy } from '@/features/shell/copy';
 import { sessionKeys } from '@/features/shell/queries';
 import { formatDoctorName, initialsOf } from '@/lib/format';
+import { guardedLeave } from '@/lib/leaveGuard';
+import { clearAllDrafts } from '@/lib/noteDrafts';
 
 const SECTIONS = [
   { href: '/patients', label: shellCopy.sections.patients, icon: Users },
@@ -43,10 +45,14 @@ function ShellFrame({ children }: { children: ReactNode }) {
             initials: initialsOf(doctor.data?.displayName),
             photoUrl: doctor.data?.photoUrl ?? null,
           }}
-          onSignOut={async () => {
-            await (await repositories()).session.signOut();
-            router.push('/');
-          }}
+          onSignOut={() =>
+            // A screen with unsaved work (a note) asks first (lib/leaveGuard).
+            guardedLeave(async () => {
+              clearAllDrafts(); // no note draft outlives the session (decision 37)
+              await (await repositories()).session.signOut();
+              router.push('/');
+            })
+          }
         />
       }
       topBar={

@@ -29,7 +29,21 @@ export function parseNoteRow(row: unknown): DoctorNote {
   };
 }
 
+/** `doctor_notes.body`: 1–2000 characters after trimming (plan §4.4). */
+export const NOTE_MAX_LENGTH = 2000;
+
+export interface SaveNoteInput {
+  patientId: string;
+  checkId: string;
+  body: string;
+}
+
 export interface NotesRepository {
   listForClinic(): Promise<DoctorNote[]>;
   listForPatient(patientId: string): Promise<DoctorNote[]>;
+  /**
+   * One note per check: inserts the signed-in doctor's note, or updates the
+   * body of the check's existing note (the database stamps who and when).
+   */
+  save(input: SaveNoteInput): Promise<DoctorNote>;
 }

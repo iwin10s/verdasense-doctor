@@ -10,6 +10,7 @@ import { type Clock, systemClock } from '@/data/clock';
 import type { NotesRepository } from '@/data/notes';
 import type { PatientsRepository } from '@/data/patients';
 import type { LiveFeed } from '@/data/realtime';
+import type { RecommendationsRepository } from '@/data/recommendations';
 import type { DoctorsRepository, SessionRepository } from '@/data/session';
 import type { StorageRepository } from '@/data/storage';
 import { DataError } from '@/data/types';
@@ -22,6 +23,7 @@ export interface Repositories {
   doctors: DoctorsRepository;
   clinic: ClinicRepository;
   storage: StorageRepository;
+  recommendations: RecommendationsRepository;
   live: LiveFeed;
   clock: Clock;
 }
@@ -49,10 +51,11 @@ function supabasePending(): Repositories {
   return {
     patients: { list: fail, get: fail },
     checks: { listForClinic: fail, listForPatient: fail },
-    notes: { listForClinic: fail, listForPatient: fail },
+    notes: { listForClinic: fail, listForPatient: fail, save: fail },
     doctors: { list: fail },
     clinic: { get: fail },
     storage: { imagesFor: fail },
+    recommendations: { latestForCheck: fail },
     clock: systemClock,
     session: { currentDoctor: fail, signOut: fail },
     live: { subscribe: () => () => {} },

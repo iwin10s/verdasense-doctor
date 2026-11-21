@@ -1,13 +1,15 @@
 /**
  * Dev-only controls for sample data: which scenario the sample repositories
- * play (normal / empty clinic / load error / never finishes loading) and the
+ * play (normal / empty clinic / load error / never finishes loading / note
+ * save fails) and the
  * "Fire live event" emitter. The scenario comes from the `sample` URL
  * parameter, so each state has a stable URL (/patients?sample=empty) for the
  * fidelity screenshots. Imported only behind DATA_SOURCE=sample.
  */
 import type { LiveEvent } from '@/data/types';
 
-export const SAMPLE_SCENARIOS = ['normal', 'empty', 'error', 'loading'] as const;
+/** `save-error`: reads work, saving a note fails (Notes tab error state). */
+export const SAMPLE_SCENARIOS = ['normal', 'empty', 'error', 'loading', 'save-error'] as const;
 export type SampleScenario = (typeof SAMPLE_SCENARIOS)[number];
 
 export function currentScenario(): SampleScenario {

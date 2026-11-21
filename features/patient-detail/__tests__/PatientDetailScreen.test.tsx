@@ -5,6 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { ToastProvider } from '@/components';
 import { createSampleStore, fireSampleCheck, sampleRepositories } from '@/data/sample/repositories';
 import { PatientDetailScreen } from '@/features/patient-detail/components/PatientDetailScreen';
+import { guardedLeave } from '@/lib/leaveGuard';
+import { readDraft } from '@/lib/noteDrafts';
 import { NOW } from '@/tests/fixtures/scenarios';
 
 // The URL is the state: replace() writes it and re-renders readers, like Next.
@@ -75,6 +77,10 @@ const textOf = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, '
 const checksList = () => screen.getByRole('region', { name: 'Checks' });
 const rows = () => within(checksList()).getAllByRole('button');
 const selectedRow = () => within(checksList()).getByRole('button', { current: true });
+
+// Drafts (sessionStorage) are written when a composer unmounts, i.e. during
+// RTL's cleanup after each test, so start every test with a clean store.
+beforeEach(() => window.sessionStorage.clear());
 
 afterEach(() => {
   store.imageGate = null;
@@ -343,5 +349,281 @@ describe('Patient detail · Progress tab', () => {
     expect(screen.getByRole('tab', { name: 'Progress' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('dialog', { name: 'Patient profile' })).toBeInTheDocument();
     expect(screen.getByText('New check from Aisyah Rahman · Left leg')).toBeInTheDocument();
+  });
+});
+
+describe('Patient detail · Notes tab', () => {
+  const noteCard = () => screen.getByRole('region', { name: 'Clinical note' });
+  const previous = () => screen.getByRole('region', { name: 'Previous notes' });
+  const recommendation = () => screen.getByRole('region', { name: 'Latest AI recommendation' });
+
+  it('latest check with a note: ready recommendation + disclaimer, saved note, previous notes (N1)', async () => {
+    renderScreen('p-aisyah', { search: 'tab=notes' });
+    await waitFor(() => expect(textOf(recommendation())).toContain('Foam dressing'));
+    expect(textOf(recommendation())).toContain(
+      'Suited to moderate fluid and mostly healthy tissue.',
+    );
+    expect(textOf(recommendation())).toContain('AI-generated. Review before advising the patient.');
+    expect(textOf(noteCard())).toContain('Keep the foam dressing; change it daily.');
+    expect(textOf(noteCard())).toContain('The patient can see this note in their app.');
+    expect(textOf(noteCard())).toContain('Signed by Dr. Aria');
+    expect(textOf(noteCard())).toContain('Last edited 19 Nov 2026, 10:00 AM');
+    expect(within(previous()).getAllByRole('article')).toHaveLength(2);
+    expect(textOf(previous())).toContain('2 notes');
+    expect(textOf(previous())).not.toMatch(/Single check note/);
+  });
+  it('write a note on a check without one (FR_REC_03): validation, save → Toast, saved view, review chip flips', async () => {
+    renderScreen('p-aisyah', { search: 'tab=notes&check=S1-4' });
+    const box = await screen.findByRole('textbox', { name: 'Note for the patient' });
+    await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+    expect(await screen.findByText('Write the note before saving.')).toBeInTheDocument();
+    await userEvent.type(box, 'Keep it dry and covered.');
+    await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+    expect(
+      await screen.findByText('Note saved. Aisyah Rahman can now see it.'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(textOf(noteCard())).toContain('Keep it dry and covered.'));
+    expect(screen.queryByRole('textbox', { name: 'Note for the patient' })).toBeNull();
+    await userEvent.click(screen.getByRole('tab', { name: 'Checks' }));
+    await waitFor(() => expect(textOf(selectedRow())).toContain('Note added · Dr. Aria'));
+  });
+  it('edit the saved note (FR_REC_05): Edit opens it, Cancel returns, Save stamps "Last edited"', async () => {
+    renderScreen('p-priya', { search: 'tab=notes' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit note' }));
+    const box = screen.getByRole('textbox', { name: 'Note for the patient' });
+    expect(box).toHaveValue('No change this week. Send another check in 7 days.');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('textbox', { name: 'Note for the patient' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit note' }));
+    const again = screen.getByRole('textbox', { name: 'Note for the patient' });
+    await userEvent.clear(again);
+    await userEvent.type(again, 'Better this week.');
+    await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+    await waitFor(() => expect(textOf(noteCard())).toContain('Last edited'));
+    expect(textOf(noteCard())).toContain('Better this week.');
+    expect(screen.queryByRole('textbox', { name: 'Note for the patient' })).toBeNull();
+  });
+  it('Edit on a previous note selects that check and opens its note', async () => {
+    renderScreen('p-aisyah', { search: 'tab=notes' });
+    const edit = await within(
+      await screen.findByRole('region', { name: 'Previous notes' }),
+    ).findAllByRole('button', { name: /Edit note from/ });
+    await userEvent.click(edit[0]!);
+    expect(nav.router.replace).toHaveBeenLastCalledWith(
+      '/patients/p?tab=notes&site=Left+leg&check=S1-3',
+      { scroll: false },
+    );
+    expect(await screen.findByRole('textbox', { name: 'Note for the patient' })).toHaveValue(
+      'Wound edges look healthier. Keep the leg raised when sitting.',
+    );
+  });
+  it('save fails: error banner, the text stays', async () => {
+    renderScreen('p-daniel', { search: 'tab=notes', scenario: 'save-error' });
+    const box = await screen.findByRole('textbox', { name: 'Note for the patient' });
+    await userEvent.type(box, 'Elevate the heel.');
+    await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+    expect(
+      await screen.findByText("Couldn't save the note. Your text is still here; try again."),
+    ).toBeInTheDocument();
+    expect(box).toHaveValue('Elevate the heel.');
+  });
+  it.each([
+    ['p-daniel', '', 'Suggestion withheld'],
+    ['p-priya', '', 'The recommendation service is unavailable'],
+    ['p-aisyah', '&site=Default+Wound', 'No recommendation yet for the latest check.'],
+  ])(
+    'recommendation state for %s: %s → "%s", no disclaimer (FR_REC_01/02)',
+    async (id, extra, text) => {
+      renderScreen(id, { search: `tab=notes${extra}` });
+      await waitFor(() => expect(textOf(recommendation())).toContain(text));
+      expect(textOf(recommendation())).not.toContain('Review before advising');
+      expect(textOf(recommendation())).toContain('AI-generated');
+    },
+  );
+  it('a live check while typing keeps the text and the check (FR_REC_03)', async () => {
+    renderScreen('p-daniel', { search: 'tab=notes' });
+    const box = await screen.findByRole('textbox', { name: 'Note for the patient' });
+    const before = textOf(within(noteCard()).getByText(/Check photo:/));
+    await userEvent.type(box, 'Half-written advice');
+    act(() =>
+      fireSampleCheck(store.current!, new Date(NOW.getTime() + 3600_000), {
+        patient: 'p-daniel',
+        site: 'Right heel',
+      }),
+    );
+    expect(await screen.findByText('New check from Daniel Tan · Right heel')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: /Right heel \(5 checks\)/ })).toBeInTheDocument(),
+    );
+    expect(screen.getByRole('textbox', { name: 'Note for the patient' })).toHaveValue(
+      'Half-written advice',
+    );
+    expect(textOf(within(noteCard()).getByText(/Check photo:/))).toBe(before);
+  });
+});
+
+describe('Patient detail · unsaved note guard (owner rule: never drop note text silently)', () => {
+  const dialog = () => screen.queryByRole('alertdialog', { name: 'Discard unsaved note?' });
+  async function typeNote(id: string, search: string, text = 'Half-written advice') {
+    renderScreen(id, { search });
+    const box = await screen.findByRole('textbox', { name: 'Note for the patient' });
+    await userEvent.type(box, text);
+    nav.router.replace.mockClear();
+    return box;
+  }
+
+  it('no unsaved text: switching tab just switches', async () => {
+    renderScreen('p-daniel', { search: 'tab=notes' });
+    await screen.findByRole('textbox', { name: 'Note for the patient' });
+    await userEvent.click(screen.getByRole('tab', { name: 'Progress' }));
+    expect(dialog()).toBeNull();
+    expect(nav.router.replace).toHaveBeenLastCalledWith('/patients/p?tab=progress', {
+      scroll: false,
+    });
+  });
+  it('switching tab: asks; Keep editing keeps the text; Discard switches', async () => {
+    const box = await typeNote('p-daniel', 'tab=notes');
+    await userEvent.click(screen.getByRole('tab', { name: 'Progress' }));
+    expect(dialog()).toBeInTheDocument();
+    expect(nav.router.replace).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(dialog()).toBeNull();
+    expect(box).toHaveValue('Half-written advice');
+    await userEvent.click(screen.getByRole('tab', { name: 'Progress' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(nav.router.replace).toHaveBeenLastCalledWith('/patients/p?tab=progress', {
+      scroll: false,
+    });
+    expect(await screen.findByRole('region', { name: 'Progress summary' })).toBeInTheDocument();
+  });
+  it('switching wound site: asks first', async () => {
+    await typeNote('p-aisyah', 'tab=notes&check=S1-4');
+    await userEvent.click(screen.getByRole('radio', { name: 'Unnamed wound (2 checks)' }));
+    expect(dialog()).toBeInTheDocument();
+    expect(nav.router.replace).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(nav.router.replace).toHaveBeenLastCalledWith(
+      '/patients/p?tab=notes&site=Default+Wound',
+      { scroll: false },
+    );
+  });
+  it('editing another note: asks first, then opens that note', async () => {
+    await typeNote('p-aisyah', 'tab=notes&check=S1-4');
+    const [edit] = within(screen.getByRole('region', { name: 'Previous notes' })).getAllByRole(
+      'button',
+      {
+        name: /Edit note from/,
+      },
+    );
+    await userEvent.click(edit!);
+    expect(dialog()).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(await screen.findByRole('textbox', { name: 'Note for the patient' })).toHaveValue(
+      'Keep the foam dressing; change it daily.',
+    );
+  });
+  it("the live Toast's View: asks first", async () => {
+    await typeNote('p-daniel', 'tab=notes');
+    act(() =>
+      fireSampleCheck(store.current!, new Date(NOW.getTime() + 3600_000), {
+        patient: 'p-daniel',
+        site: 'Right heel',
+      }),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'View' }));
+    expect(dialog()).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Note for the patient' })).toHaveValue(
+      'Half-written advice',
+    );
+  });
+  it('a link that leaves the screen (breadcrumb "Patients"): asks, Discard navigates', async () => {
+    await typeNote('p-daniel', 'tab=notes');
+    await userEvent.click(screen.getByRole('link', { name: 'Patients' }));
+    expect(dialog()).toBeInTheDocument();
+    expect(nav.router.push).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(nav.router.push).toHaveBeenCalledWith('/patients');
+  });
+  it('Sign out (the shell calls guardedLeave): asks, Discard proceeds', async () => {
+    await typeNote('p-daniel', 'tab=notes');
+    const signOut = vi.fn();
+    act(() => guardedLeave(signOut));
+    expect(dialog()).toBeInTheDocument();
+    expect(signOut).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+  it('closing the browser tab: beforeunload is cancelled only while text is unsaved', async () => {
+    const box = await typeNote('p-daniel', 'tab=notes');
+    const unload = () => {
+      const e = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    expect(unload()).toBe(true);
+    await userEvent.clear(box);
+    await waitFor(() => expect(unload()).toBe(false));
+    const signOut = vi.fn();
+    guardedLeave(signOut);
+    expect(signOut).toHaveBeenCalledTimes(1); // no guard once clean
+  });
+});
+
+describe('Patient detail · note drafts survive Back/Forward (plan §3 decision 37)', () => {
+  it('leaving without the guard (browser Back) then returning restores the text with a notice', async () => {
+    const view = renderScreen('p-daniel', { search: 'tab=notes' });
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: 'Note for the patient' }),
+      'Half-written',
+    );
+    view.unmount(); // Back: the screen goes away without asking
+    expect(readDraft('S2-3')).toBe('Half-written');
+    renderScreen('p-daniel', { search: 'tab=notes' });
+    expect(await screen.findByRole('textbox', { name: 'Note for the patient' })).toHaveValue(
+      'Half-written',
+    );
+    expect(screen.getByText('Unsaved draft restored.')).toBeInTheDocument();
+  });
+  it('a draft of an edit to a saved note reopens the editor with the draft', async () => {
+    const view = renderScreen('p-priya', { search: 'tab=notes' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit note' }));
+    const box = screen.getByRole('textbox', { name: 'Note for the patient' });
+    await userEvent.type(box, ' More.');
+    view.unmount();
+    renderScreen('p-priya', { search: 'tab=notes' });
+    expect(await screen.findByRole('textbox', { name: 'Note for the patient' })).toHaveValue(
+      'No change this week. Send another check in 7 days. More.',
+    );
+  });
+  it('saving clears the draft', async () => {
+    renderScreen('p-daniel', { search: 'tab=notes' });
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: 'Note for the patient' }),
+      'Done.',
+    );
+    await waitFor(() => expect(readDraft('S2-3')).toBe('Done.'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+    await screen.findByText('Note saved. Daniel Tan can now see it.');
+    expect(readDraft('S2-3')).toBeNull();
+  });
+  it('Discard clears the draft', async () => {
+    renderScreen('p-daniel', { search: 'tab=notes' });
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: 'Note for the patient' }),
+      'Gone.',
+    );
+    await waitFor(() => expect(readDraft('S2-3')).toBe('Gone.'));
+    await userEvent.click(screen.getByRole('tab', { name: 'Progress' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    await screen.findByRole('region', { name: 'Progress summary' });
+    expect(readDraft('S2-3')).toBeNull();
+  });
+  it('Cancel clears the draft; clearing the text removes it', async () => {
+    renderScreen('p-daniel', { search: 'tab=notes' });
+    const box = await screen.findByRole('textbox', { name: 'Note for the patient' });
+    await userEvent.type(box, 'Oops');
+    await waitFor(() => expect(readDraft('S2-3')).toBe('Oops'));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(readDraft('S2-3')).toBeNull();
   });
 });

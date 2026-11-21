@@ -628,3 +628,44 @@ Counts: lint 0/0 · typecheck clean · tests 572/572 (44 files).
 No findings. Committed as "feat: add patient detail Progress tab".
 Counts: lint 0/0 · typecheck clean · tests 572/572 (44 files) · sandbox
 webpack build + check-no-sample OK (round 1). e2e and Turbopack: owner.
+
+## 2026-11-22 · Stage 4 · Patient detail Notes tab · round 1 ASK_OWNER
+
+Built the Notes tab on sample data (AiRecommendationCard, ClinicalNoteCard
+write/edit/save, previous notes; fidelity patient-notes*.png + .md, 23
+differences). Findings: (1) the recommendation snapshot status → card state
+mapping is a new product decision → owner; (2) useNotes imported
+features/patients (cross-feature). Fixed (2): roster keys moved to
+lib/queryKeys.ts; ESLint layer rules (feature → other feature, and
+components/lib/data/styles → features/app) with tests/eslintLayers.test.ts.
+Not committed: waiting for the owner on (1) and on fidelity rows #12, #14,
+#15. Counts: lint 0/0 · typecheck clean · tests 596/596 (46 files).
+
+## 2026-11-22 · Owner answers + unsaved-note guard (Notes tab, before round 2)
+
+Owner approved: status mapping (plan §3 decision 34), note length 1–2000
+(decision 35), #12/#14/#15 as §11 owner decision, §13 shifted-timelines
+note; all written to the design docs (uncommitted in ~/VerdaSense). Owner
+fix: never drop unsaved note text silently → UnsavedNoteProvider (Dialog
+"Discard unsaved note?" Keep editing / Discard) on tab, site, another
+note's Edit, live View, leaving links, Sign out (lib/leaveGuard), plus
+beforeunload (decision 36); tests for each path. Logo: owner's
+public/logo/healingVision_icon.png → public/logo/logo.webp (64px).
+Counts: lint 0/0 · typecheck clean · tests 606/606 (47 files).
+
+## 2026-11-22 · Stage 4 · Patient detail Notes tab · round 2 FIX
+
+Findings: (1) public/logo/healingVision_icon.png would be served at a URL
+with the banned name (and is unused, 620 KB) → owner to move the source out
+of public/; only public/logo/logo.webp gets committed (made with Next's
+bundled sharp, no new dependency). (2) The discard dialog (#24) has no
+fidelity image yet → needs `npm run dev:sample` on 3000 (down). Blocked on
+the owner for both; round 3 (last) after that.
+
+## 2026-11-22 · Stage 4 · Patient detail Notes tab · round 3 APPROVE
+
+No findings. Logo source moved to assets/brand (not served, not committed);
+drafts per check (decision 37) with tests; Notes set recaptured at 1280×691
+(screen height change) incl. the discard dialog, restored draft and 1024px
+dialog. Committed separately: the logo, then the Notes tab.
+Counts: lint 0/0 · typecheck clean · tests 616/616 (49 files).

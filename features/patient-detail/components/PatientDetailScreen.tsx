@@ -12,18 +12,28 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Breadcrumbs, ChipGroup, Skeleton, StateView, Tabs } from '@/components';
 import { DataError } from '@/data/types';
 import { ChecksTab } from '@/features/patient-detail/components/ChecksTab';
+import { NotesTab } from '@/features/patient-detail/components/NotesTab';
 import { PatientHeaderCard } from '@/features/patient-detail/components/PatientHeaderCard';
 import { ProgressTab } from '@/features/patient-detail/components/ProgressTab';
 import { detailCopy as copy } from '@/features/patient-detail/copy';
 import { useLiveChecks } from '@/features/patient-detail/hooks/useLiveChecks';
 import { usePatientBundle } from '@/features/patient-detail/hooks/usePatientDetail';
 import { pickSite, siteOptions, sitesOf } from '@/features/patient-detail/model';
+import { UnsavedNoteProvider, useUnsavedNote } from '@/features/patient-detail/unsavedNote';
 import { woundSiteLabel, woundSiteOf } from '@/lib/measurement';
 
 const TABS = ['checks', 'progress', 'notes'] as const;
 type Tab = (typeof TABS)[number];
 
 export function PatientDetailScreen({ patientId }: { patientId: string }) {
+  return (
+    <UnsavedNoteProvider>
+      <PatientDetailContent patientId={patientId} />
+    </UnsavedNoteProvider>
+  );
+}
+
+function PatientDetailContent({ patientId }: { patientId: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -41,6 +51,10 @@ export function PatientDetailScreen({ patientId }: { patientId: string }) {
   };
 
   const current = bundle.data ? pickSite(sitesOf(bundle.data.checks), params.get('site')) : null;
+  // User actions that would replace the composer ask first (unsavedNote.tsx).
+  const { confirm } = useUnsavedNote();
+  const go = (changes: Record<string, string | null>) => confirm(() => setParams(changes));
+
   useLiveChecks(patientId, bundle.data?.patient.name ?? null, {
     // Before the new check lands, pin what's shown (site and check) in the URL,
     // so the refresh can't move the selection to the new newest check.
@@ -51,7 +65,7 @@ export function PatientDetailScreen({ patientId }: { patientId: string }) {
       if (!params.get('check')) pin.check = current.checks[0]!.id;
       if (Object.keys(pin).length > 0) setParams(pin);
     },
-    onView: (check) => setParams({ tab: null, site: woundSiteOf(check), check: check.id }),
+    onView: (check) => go({ tab: null, site: woundSiteOf(check), check: check.id }),
   });
 
   const crumbs = [
@@ -124,12 +138,12 @@ export function PatientDetailScreen({ patientId }: { patientId: string }) {
             label={copy.sitesLabel}
             options={siteOptions(sites)}
             value={site.site}
-            onChange={(id) => setParams({ site: id, check: null })}
+            onChange={(id) => go({ site: id, check: null })}
           />
           <Tabs
             label={copy.tabsLabel}
             value={tab}
-            onChange={(t) => setParams({ tab: t === 'checks' ? null : t })}
+            onChange={(t) => go({ tab: t === 'checks' ? null : t })}
             items={TABS.map((t) => ({ id: t, label: copy.tabs[t] }))}
           />
           {tab === 'checks' ? (
@@ -139,12 +153,21 @@ export function PatientDetailScreen({ patientId }: { patientId: string }) {
               notes={notes}
               doctors={doctors}
               selectedId={selectedId}
-              onSelect={(id) => setParams({ site: site.site, check: id })}
+              onSelect={(id) => go({ site: site.site, check: id })}
             />
           ) : tab === 'progress' ? (
             <ProgressTab patientId={patientId} site={site} now={bundle.data.now} />
           ) : (
-            <StateView kind="empty" title={copy.tabs[tab]} message={copy.comingNext} />
+            <NotesTab
+              patientId={patientId}
+              patientName={patient.name ?? copy.unnamedPatient}
+              site={site}
+              notes={notes}
+              doctors={doctors}
+              me={bundle.data.me}
+              selectedId={selectedId}
+              onSelect={(id) => go({ site: site.site, check: id })}
+            />
           )}
         </>
       ) : (

@@ -25,7 +25,7 @@ Stitch's Progress Tab screenshot shows mis-encoded characters ("cmÂ²",
 
 | # | Difference | Reason |
 |---|---|---|
-| 1 | No sidebar logo; lucide icons; sample doctor; header without phone | Patients #1–3, Checks #3 |
+| 1 | No sidebar logo; lucide icons; sample doctor; header without phone | Patients #1–3, Checks #3 — **Since 22 Nov 2026** the sidebar shows the owner's logo (`public/logo/logo.webp`); these images were captured before it and not retaken (the screen now allows only 1280 × 691; see `patient-notes.png` for the logo) |
 | 2 | Selected site chip filled primary; chip labels "(n checks)"; tab "Checks" | Checks #4–6 (§11) |
 | 3 | "Patient profile" button (Head Wound: "View only" badge) | §11 "View only badge" row; §10 |
 
