@@ -367,3 +367,37 @@ react-is to match React). WoundSizeChart follows as its own step.
 Test-date fix confirmed (caption via changeSinceLabel, asserts U+00A0).
 Counts (whole tree): lint 0/0 · typecheck clean · tests 425/425 (33 files).
 Committed: StatTile + StatStrip only.
+
+## 2026-11-21 · Stage 3: WoundSizeChart + owner decisions · round 1 · IN REVIEW (paused)
+
+Paused: usage limit reached while the advisor reviewed this step. Nothing
+from it is committed; all changes are unstaged/untracked in the tree.
+Done in the tree (lint 0/0 · typecheck clean · tests 443/443 · Prettier clean):
+recharts 3.11.0 + react-is 19.3.1 (owner-approved, exact); sandbox
+allowLocalBinding only; cn registers font-size/colour/spacing/radius tokens
+(one test block per group); gallery padding trimmed (auth card 896px at
+1024); chart-fill and chart tokens; spokenArea; WoundSizeChart (all states,
+FR_HEA_01 with §13 S1/S4), gallery entry; browser-checked, no console errors.
+Left: advisor verdict + commit; batch 6 (Dialog, DoctorNoteCard,
+AiRecommendationCard); confirm batch 7 needs nothing new; Playwright on the
+gallery; end-of-stage-3 summary.
+
+## 2026-11-21 · Stage 3: WoundSizeChart + owner decisions · round 1 · FIX
+
+Findings: Recharts' default accessibility layer (tab stop + role=application
+inside the role=img); chart calculations inline and the app's structural
+cases not ported; two self-checking tests; a misplaced doc comment in
+lib/format; ReferenceLine keys could repeat; FR_HEA_01 compared code to code.
+
+## 2026-11-21 · Stage 3: WoundSizeChart + owner decisions · round 2 · APPROVE
+
+Changed: accessibilityLayer={false}; pure chartModel with the app's cases
+(xs [0,7,28,47], unjoined runs, axis 0–30 step 10, single-point runs, change
+positions, label limit, approx latest line); literal §13 S1 series; index
+keys; doc comments. A jsdom a11y test proved vacuous (Recharts draws no SVG
+in jsdom), so the check moved to tests/e2e/gallery.spec.ts (Chromium +
+WebKit, gallery on `next dev -p 3101`; production build on 3100).
+Counts: lint 0/0 · typecheck clean · tests 450/450 (34 files) · Prettier clean.
+e2e written but NOT run: the session sandbox hasn't applied
+allowLocalBinding (Next's PostCSS worker: "binding to a port: Operation not
+permitted"). Needs a session restart, or `npx playwright test` by the owner.

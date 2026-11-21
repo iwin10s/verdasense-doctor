@@ -53,7 +53,7 @@ export function AuthSection() {
         {AUTH_STATES.map((state) => (
           <div
             key={state}
-            className="flex w-full flex-col items-center gap-sm rounded-lg bg-canvas p-lg"
+            className="flex w-full flex-col items-center gap-sm rounded-lg bg-canvas py-lg"
           >
             <p className="text-label-sm text-secondary uppercase">{state}</p>
             <AuthSample state={state} />

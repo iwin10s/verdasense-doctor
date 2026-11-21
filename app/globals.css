@@ -49,6 +49,7 @@
   --color-tissue-necrotic: #1e293b;
   --color-tissue-necrotic-edge: #0f172a;
   --color-chart-grid: #e8edff;
+  --color-chart-fill: #2563eb14;
   --color-scrim: #0f172a73;
   --color-transparent: #00000000;
 
@@ -122,6 +123,7 @@
   --spacing-panel: 440px;
   --spacing-dialog: 480px;
   --spacing-textarea: 128px;
+  --spacing-chart: 240px;
   --spacing-auth-card: 896px;
   --spacing-auth-min: 540px;
   --spacing-content: 1280px;

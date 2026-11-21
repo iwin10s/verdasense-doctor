@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Component gallery · VerdaSense Clin
 export default function GalleryPage() {
   if (!devToolsEnabled()) notFound();
   return (
-    <main className="mx-auto flex max-w-content flex-col gap-2xl p-xl">
+    <main className="mx-auto flex max-w-content flex-col gap-2xl px-md py-xl">
       <header>
         <p className="text-label-sm text-secondary uppercase">Dev only</p>
         <h1 className="text-headline-lg text-heading">Component gallery</h1>

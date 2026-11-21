@@ -45,6 +45,7 @@
       "allowWrite": ["~/.npm", "~/Library/Caches/ms-playwright"]
     },
     "network": {
+      "allowLocalBinding": true,
       "allowedDomains": [
         "registry.npmjs.org",
         "github.com", "api.github.com", "codeload.github.com", "objects.githubusercontent.com",

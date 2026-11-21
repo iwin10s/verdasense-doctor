@@ -22,6 +22,7 @@ import {
   initialsOf,
   MINUS_SIGN,
   roundPercentsTo100,
+  spokenArea,
 } from '@/lib/format';
 
 const myt = (y: number, m: number, d: number, h = 0, min = 0) =>
@@ -257,5 +258,16 @@ describe('roundPercentsTo100', () => {
     expect(roundPercentsTo100([100, 0, 0])).toEqual([100, 0, 0]);
     expect(roundPercentsTo100([0, 0, 0])).toEqual([0, 0, 0]);
     expect(sum(roundPercentsTo100([Number.NaN, -5, 40]))).toBe(100);
+  });
+});
+
+describe('spokenArea (app formatters.dart)', () => {
+  it('reads "approx." as "approximately"; exact areas unchanged', () => {
+    expect(spokenArea(formatArea(13, { calibrated: true, approximate: true }))).toBe(
+      `approximately ${formatArea(13, { calibrated: true })}`,
+    );
+    expect(spokenArea(formatArea(12.4, { calibrated: true }))).toBe(
+      formatArea(12.4, { calibrated: true }),
+    );
   });
 });

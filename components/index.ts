@@ -33,4 +33,5 @@ export * from '@/components/wound/ReviewChip';
 export * from '@/components/wound/TissueCompositionBar';
 export * from '@/components/wound/TissueLegend';
 export * from '@/components/wound/WoundImageFrame';
+export * from '@/components/wound/WoundSizeChart';
 export * from '@/components/wound/WoundThumbnail';

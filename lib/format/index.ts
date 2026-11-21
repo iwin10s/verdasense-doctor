@@ -166,6 +166,15 @@ export function formatArea(
   return opts.approximate ? `${APPROX_PREFIX} ${text}` : text;
 }
 
+/**
+ * What screen readers hear for a formatted area: "approx. 13.0 cm²" →
+ * "approximately 13.0 cm²" (the app's spokenArea).
+ */
+export const spokenArea = (formatted: string): string =>
+  formatted.startsWith(APPROX_PREFIX)
+    ? `approximately${formatted.slice(APPROX_PREFIX.length)}`
+    : formatted;
+
 /** Signed area change: "−2.1 cm²" / "+1.3 cm²" / "0.0 cm²"; missing "—". */
 export function formatSignedArea(
   delta: number | null | undefined,

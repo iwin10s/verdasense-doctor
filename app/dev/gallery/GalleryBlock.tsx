@@ -5,7 +5,7 @@ export function GalleryBlock({ name, children }: { name: string; children: React
   return (
     <section
       aria-label={name}
-      className="flex flex-col gap-md rounded-lg border border-border bg-surface p-page"
+      className="flex flex-col gap-md rounded-lg border border-border bg-surface p-md"
     >
       <h3 className="text-title-md text-heading">{name}</h3>
       <div className="flex flex-wrap items-start gap-md">{children}</div>

@@ -40,6 +40,7 @@ describe('dev gallery', () => {
       'WoundImageFrame',
       'ImageViewer',
       'StatTile',
+      'WoundSizeChart',
     ]) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument();
     }

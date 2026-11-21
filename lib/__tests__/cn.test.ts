@@ -1,28 +1,46 @@
 import { cn } from '@/lib/cn';
-import { radii, spacing, typography } from '@/styles/tokens';
+import { colors, radii, spacing, typography } from '@/styles/tokens';
 
-describe('cn with design tokens', () => {
-  it('keeps a type token next to a colour token', () => {
-    expect(cn('text-body-sm text-secondary')).toBe('text-body-sm text-secondary');
-    expect(cn('text-label-md text-on-primary')).toBe('text-label-md text-on-primary');
+// One block per token group registered with extendTailwindMerge.
+describe('cn: font-size tokens', () => {
+  it.each(Object.keys(typography))('text-%s survives next to a colour', (t) => {
+    const size = `text-${t}`;
+    expect(cn(size, 'text-heading')).toBe(`${size} text-heading`);
   });
-  it.each(Object.keys(typography))('type token %s survives any colour', (t) => {
-    const typeClass = `text-${t}`;
-    expect(cn(typeClass, 'text-heading')).toBe(`${typeClass} text-heading`);
-  });
-  it('later type token wins over an earlier one', () => {
+  it('a later font size replaces an earlier one', () => {
     expect(cn('text-body-sm', 'text-label-md')).toBe('text-label-md');
   });
-  it('merges spacing and radius tokens', () => {
-    expect(cn('p-page', 'p-md')).toBe('p-md');
+});
+
+describe('cn: colour tokens', () => {
+  it.each(Object.keys(colors))('text-%s replaces another text colour, keeps the font size', (c) => {
+    const colour = `text-${c}`;
+    expect(cn('text-body-sm text-heading', colour)).toBe(`text-body-sm ${colour}`);
+  });
+  it('background and border colours merge within their own group', () => {
+    expect(cn('bg-surface', 'bg-primary')).toBe('bg-primary');
+    expect(cn('border-border', 'border-primary')).toBe('border-primary');
+    expect(cn('border border-border', 'border-primary')).toBe('border border-primary');
+  });
+});
+
+describe('cn: spacing tokens', () => {
+  it.each(Object.keys(spacing))('p-%s replaces p-md / is replaced by it', (s) => {
+    const pad = `p-${s}`;
+    expect(cn('p-md', pad)).toBe(pad);
+  });
+  it('widths, gaps and responsive variants', () => {
     expect(cn('w-panel', 'w-full')).toBe('w-full');
-    expect(cn('rounded-lg', 'rounded-sheet')).toBe('rounded-sheet');
+    expect(cn('gap-sm', 'gap-lg')).toBe('gap-lg');
     expect(cn('max-w-dialog lg:max-w-auth-card', 'max-w-content')).toBe(
       'lg:max-w-auth-card max-w-content',
     );
   });
-  it('the token lists it registers are non-empty', () => {
-    expect(Object.keys(spacing).length).toBeGreaterThan(0);
-    expect(Object.keys(radii).length).toBeGreaterThan(0);
+});
+
+describe('cn: radius tokens', () => {
+  it.each(Object.keys(radii))('rounded-%s replaces rounded-md', (r) => {
+    const round = `rounded-${r}`;
+    expect(cn('rounded-md', round)).toBe(round);
   });
 });

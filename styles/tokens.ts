@@ -38,6 +38,8 @@ export const colors = {
   'tissue-necrotic': '#1E293B',
   'tissue-necrotic-edge': '#0F172A',
   'chart-grid': '#E8EDFF',
+  /** Tint under solid chart runs (the app's chartFill: primary at 8%). */
+  'chart-fill': '#2563EB14',
   scrim: '#0F172A73',
   transparent: '#00000000',
 } as const;
@@ -92,6 +94,8 @@ export const spacing = {
   panel: 440,
   dialog: 480,
   textarea: 128,
+  /** Plot height of WoundSizeChart. */
+  chart: 240,
   'auth-card': 896,
   'auth-min': 540,
   content: 1280,
