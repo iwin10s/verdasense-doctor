@@ -137,3 +137,27 @@ Now 264 tests.
 Counts: lint 0/0 · typecheck clean · tests 264/264 (19 files). Findings: none.
 Note: the advisor did not fetch Stitch itself; the "unchanged" Stitch check is the builder's claim.
 Carry forward: AuthLayout brand illustration (owner); the (auth) route layout must own <main>, canvas background and centring.
+
+## 2026-11-21 · Stage 3 batch 3 (shell + patients) · round 1 · FIX
+
+Counts: lint 0/0 · typecheck clean · tests 294/294.
+Stitch: Patients unchanged (same file id); Note Saved read earlier (toast look).
+
+Findings:
+1. Toast: every visible toast's 6 s timer restarted when any toast was added
+   or removed (new onDismiss each render), so they could pile up.
+2. Toast: nested live regions (role=status inside aria-live).
+3. MetricValue: aria-label on a plain span (not reliably read).
+4. ReviewChip compact "None" used text-disabled (contrast ~2.6:1).
+5. SearchField: clear lost keyboard focus and could repeat an empty search.
+6. Gallery dates hard-coded with ASCII spaces.
+
+Changed: Toast timer starts once per toast and pauses on hover/focus (tests:
+two toasts 5 s apart; pause/resume); one live region (role=region
+"Notifications"); MetricValue uses aria-hidden "—" + sr-only text; "None" in
+text-secondary; SearchField refocuses the input and dedupes empty searches
+(new test); gallery dates built with lib/format. Now 297 tests.
+
+## 2026-11-21 · Stage 3 batch 3 · round 2 · APPROVE
+
+Counts: lint 0/0 · typecheck clean · tests 297/297 (27 files). Findings: none. Stitch check is the builder's claim.

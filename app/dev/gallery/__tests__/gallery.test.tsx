@@ -16,6 +16,17 @@ describe('dev gallery', () => {
       'SectionHeader',
       'TextField',
       'AuthLayout',
+      'AppShell',
+      'Sidebar',
+      'TopBar',
+      'PageHeader',
+      'SearchField',
+      'DataTable',
+      'Pagination',
+      'Toast',
+      'MetricValue',
+      'AreaTrendBadge',
+      'ReviewChip',
     ]) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument();
     }
