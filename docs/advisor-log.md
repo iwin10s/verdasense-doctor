@@ -3,6 +3,70 @@
 One entry per advisor round (CLAUDE.md "Advisor loop"): date, step, verdict,
 findings, lint / type / test counts, and what changed.
 
+## END OF STAGE 3, 21 Nov 2026: stopped at the stage gate (owner)
+
+**Stage 3 (shared components + dev gallery) is built.** Batch 6 is reviewed
+with no open code findings but is **uncommitted** (ASK_OWNER: stage gate +
+Playwright). Playwright on the gallery has **not run**: this session's
+sandbox hasn't applied `allowLocalBinding` (Next's PostCSS worker: "binding
+to a port: Operation not permitted").
+
+**Stage 3 commits (local; the owner pushed up to 40dfea4):**
+
+| Hash | Message |
+|---|---|
+| a372701 | feat: add foundation components and dev gallery |
+| f71a5a4 | feat: add TextField and AuthLayout |
+| 7614e9b | feat: add app shell and patient list components |
+| ea425d0 | feat: add check record and image components |
+| f68fdde | feat: dev gallery at /dev and dev-only home link |
+| 40dfea4 | feat: auth illustration and dot-free wound chips |
+| b658f12 | feat: add StatTile and progress gallery section |
+| 69ce5c9 | feat: add WoundSizeChart and register tokens in cn |
+| (pending) | batch 6: Dialog, DoctorNoteCard, AiRecommendationCard, Avatar icon |
+
+**Counts (working tree):** lint 0/0 · typecheck clean · unit tests 476/476
+(36 files) · Prettier clean · e2e not run (tests/e2e/gallery.spec.ts written:
+Chromium + WebKit at 1280 and 1024: every entry, no overflow, no console
+errors, auth card 896px, chart a11y; 900px hides the illustration).
+
+**Components, built vs planned (§4.1–4.3):** all 41 planned shared components
+are built, each with gallery states and tests:
+Button, Card, TextField, SearchField, StatusChip, InfoBanner, StateView,
+SectionHeader, Tabs, ChipGroup, DataTable, Pagination, Avatar, Dialog,
+SidePanel, Toast, Skeleton, StatTile, ListRow · WoundImageFrame, ImageViewer,
+WoundThumbnail, MetricValue, AreaDeltaChip, AreaTrendBadge,
+TissueCompositionBar, TissueLegend, WoundSizeChart, CheckListRow,
+ReviewChip, DoctorNoteCard, AiRecommendationCard · AppShell, Sidebar,
+TopBar, Breadcrumbs, PageHeader, AuthLayout.
+Skipped: none. Batch 7 (appointments) needed only an optional Avatar `icon`
+(calendar-only rows). MeetLinkCard / CalendarSyncError and the other §4.4
+feature components are stage 4.
+
+**Open questions for the owner:**
+1. Playwright: restart the session so `allowLocalBinding` applies, or run
+   `npx playwright test` in your terminal (it builds on :3100 and runs
+   `next dev` on :3101 for the gallery).
+2. OK to commit batch 6, close stage 3, and start stage 4 (screens on sample
+   data)?
+3. Doctor-facing copy chosen where the app speaks to the patient or Stitch
+   has filler (advisor-accepted; say if you want it recorded in plan §3):
+   - chart: "Dashed: approx., from the box the patient drew"; "One check so
+     far. The line appears after the next check."; empty "No checks yet / The
+     chart starts with the patient's first check."
+   - AI card: blocked "Suggestion withheld" + "The safety check held back a
+     dressing suggestion for this check."; failed "The recommendation service
+     is unavailable" + "The recommendation couldn't be loaded."; none "No
+     recommendation yet for the latest check." (Stitch: "record").
+4. Design-doc follow-ups (not written; need your OK): architecture §4.1
+   Avatar `icon`; §4.2 AiRecommendationCard states (ready / none / blocked /
+   failed / loading); §2.5 tokens chart-fill, chart, aspect-frame; Tailwind
+   v4 `@theme` replaces tailwind.config.ts; MetricValue "approx." (not "≈").
+5. Still open from before: fsevents install script unapproved (optional);
+   `npm ci` may hit the ESLint 10 peer override.
+
+---
+
 ## RUN STOPPED, 21 Nov 2026: owner decision needed (stage 3, batch 5)
 
 **Reason (hard stop: "a decision only I can make"):** the progress batch includes
@@ -401,3 +465,51 @@ Counts: lint 0/0 · typecheck clean · tests 450/450 (34 files) · Prettier clea
 e2e written but NOT run: the session sandbox hasn't applied
 allowLocalBinding (Next's PostCSS worker: "binding to a port: Operation not
 permitted"). Needs a session restart, or `npx playwright test` by the owner.
+
+## 2026-11-21 · Stage 3 batch 6 (notes) + batch 7 check · round 1 · FIX
+
+Findings: AiRecommendationCard lacked the safety-blocked and failed states
+(§7.1 FR_REC_01) and their tests/disclaimer checks (FR_REC_02); note card
+showed "· Dr. X" without a date; test dates typed with plain spaces.
+Changed: states blocked ("Suggestion withheld", the app's title, calm reason)
+and failed (the app's unavailable title, optional Try again); disclaimer only
+where a recommendation shows (tested for all five states); every state
+labelled AI-generated; conditional separator (+ test); test dates via
+lib/format. Gallery shows all five AI states.
+Counts: lint 0/0 · typecheck clean · tests 476/476 (36 files) · Prettier clean.
+
+## 2026-11-21 · Stage 3 batch 6 (notes) + batch 7 check · round 2 · ASK_OWNER
+
+All round-1 findings fixed; no code findings. ASK_OWNER only for the stage
+gate (end of §9 stage 3) and Playwright, which the sandbox blocks here.
+Counts: lint 0/0 · typecheck clean · tests 476/476 (36 files) · Prettier clean.
+Batch 6 left uncommitted pending the owner's OK.
+
+## 2026-11-21 · Owner request: dev routes must not ship + build note · round 1 · ASK_OWNER
+
+No code findings. Dev pages renamed page.dev.tsx; next.config.ts is a phase
+function (dev server only treats `dev.tsx` as a page extension) with
+distDir from NEXT_DIST_DIR (default .next). Verified with a sandboxed
+`NEXT_DIST_DIR=.next-sandbox next build --webpack`: routes /, /_not-found,
+/_global-error only; owner's .next untouched; tsconfig rewrite reverted.
+Tests: tests/devRoutes.test.ts (phases, page.dev.tsx guard, distDir);
+tests/e2e/prod-no-dev.spec.ts (404 on :3100, not run). CLAUDE.md note added.
+.next-* ignored by git, ESLint, Prettier.
+Counts: lint 0/0 · typecheck clean · tests 480/480 (37 files) · Prettier clean.
+Owner to decide: run e2e after `rm -rf .next .next-sandbox`; architecture
+§5 (line 239) and §8 (line 475) update to page.dev.tsx; the Playwright
+dist-dir fix (and vitest exclude `.next-*/**`, tsconfig rewrite handling);
+batch 6 commit. Nothing committed.
+
+## 2026-11-21 · Owner request: dev routes + build/e2e setup · round 2 · ASK_OWNER
+
+Owner approved: sandbox builds in .next-sandbox with --webpack; e2e servers
+in .next-e2e / .next-e2e-dev; tsconfig types entries committed once;
+explicit .gitignore lines; CLAUDE.md authority note. Owner's terminal:
+Turbopack build passed, Playwright 16/16, /dev/gallery loads (page.dev.tsx).
+No code findings. ASK_OWNER: the 16/16 predates prod-no-dev.spec.ts and the
+new webServer folders (suite now lists 26 = 16 + 10 prod-no-dev). Owner to
+run `rm -rf .next .next-e2e .next-e2e-dev && npm run build && npm run test:e2e`
+and confirm 26/26 before this step is committed and stage 3 closes.
+Counts: lint 0/0 · typecheck clean · tests 481/481 (37 files) · Prettier clean.
+Batch 6 committed separately (owner OK; reviewed with no findings).

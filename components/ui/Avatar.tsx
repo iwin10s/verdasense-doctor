@@ -1,10 +1,11 @@
 /**
  * Avatar (mirrors AppAvatar): a photo, or initials on a tonal circle, or a
- * person icon when there are neither. Sizes sm (32px), md (40px), lg (48px).
+ * person icon when there are neither (or `icon`, e.g. a calendar icon for a
+ * calendar-only appointment). Sizes sm (32px), md (40px), lg (48px).
  * Takes the initials ready-made (lib/format initialsOf); never derives them.
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { User } from 'lucide-react';
+import { type LucideIcon, User } from 'lucide-react';
 import Image from 'next/image';
 
 import { cn } from '@/lib/cn';
@@ -28,10 +29,19 @@ export interface AvatarProps extends VariantProps<typeof avatarVariants> {
   label: string;
   initials?: string | null;
   photoUrl?: string | null;
+  /** Shown instead of the person icon when there's no photo or initials. */
+  icon?: LucideIcon;
   className?: string;
 }
 
-export function Avatar({ label, initials, photoUrl, size, className }: AvatarProps) {
+export function Avatar({
+  label,
+  initials,
+  photoUrl,
+  icon: Icon = User,
+  size,
+  className,
+}: AvatarProps) {
   return (
     <span role="img" aria-label={label} className={cn(avatarVariants({ size }), className)}>
       {photoUrl ? (
@@ -40,7 +50,7 @@ export function Avatar({ label, initials, photoUrl, size, className }: AvatarPro
       ) : initials ? (
         <span aria-hidden>{initials}</span>
       ) : (
-        <User aria-hidden className="size-icon-md text-secondary" />
+        <Icon aria-hidden className="size-icon-md text-secondary" />
       )}
     </span>
   );

@@ -41,6 +41,9 @@ describe('dev gallery', () => {
       'ImageViewer',
       'StatTile',
       'WoundSizeChart',
+      'Dialog',
+      'DoctorNoteCard',
+      'AiRecommendationCard',
     ]) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument();
     }

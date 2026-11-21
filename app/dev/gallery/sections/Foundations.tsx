@@ -1,6 +1,15 @@
 'use client';
 
-import { CalendarCheck, Check, Clock, Plus, RefreshCw, TriangleAlert, XCircle } from 'lucide-react';
+import {
+  CalendarCheck,
+  CalendarDays,
+  Check,
+  Clock,
+  Plus,
+  RefreshCw,
+  TriangleAlert,
+  XCircle,
+} from 'lucide-react';
 
 import { GalleryBlock, GalleryGroup } from '@/app/dev/gallery/GalleryBlock';
 import {
@@ -61,6 +70,7 @@ export function FoundationsSection() {
         <Avatar size="sm" label="Aisyah Rahman" initials="AR" />
         <Avatar size="md" label="Daniel Tan" initials="DT" />
         <Avatar size="lg" label="Priya Nair" initials="PN" />
+        <Avatar size="md" label="Calendar event" icon={CalendarDays} />
         <Avatar label="Photo" photoUrl={SAMPLE_PHOTO} />
         <Avatar label="No name" initials={null} />
       </GalleryBlock>
