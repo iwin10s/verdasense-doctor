@@ -91,6 +91,9 @@ export const spacing = {
   'list-col': 360,
   panel: 440,
   dialog: 480,
+  textarea: 128,
+  'auth-card': 896,
+  'auth-min': 540,
   content: 1280,
 } as const;
 

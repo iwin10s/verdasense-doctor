@@ -28,6 +28,7 @@ tester.run('no-unknown-token-classes', rule, {
       code: 'cva("rounded-md", { variants: { tone: { danger: "bg-danger-bg text-danger border-danger-border" } } })',
     },
     { code: '<p className="flex items-center justify-between font-semibold truncate" />' },
+    { code: '<p className="absolute top-1/2 -translate-y-1/2 w-1/2 bg-primary/10" />' },
   ],
   invalid: [
     { code: '<p className="text-blue-500" />', errors: [{ messageId: 'unknown' }] },
@@ -36,6 +37,7 @@ tester.run('no-unknown-token-classes', rule, {
     { code: '<p className="rounded-3xl" />', errors: [{ messageId: 'unknown' }] },
     { code: '<p className="tracking-wider" />', errors: [{ messageId: 'unknown' }] },
     { code: '<p className="leading-loose" />', errors: [{ messageId: 'unknown' }] },
+    { code: '<p className="bg-blue-500/20" />', errors: [{ messageId: 'unknown' }] },
     { code: '<p className="hover:bg-slate-200" />', errors: [{ messageId: 'unknown' }] },
     {
       code: 'cn("gap-4", "border-emerald-200")',

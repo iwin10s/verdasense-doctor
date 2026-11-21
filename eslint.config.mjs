@@ -32,6 +32,8 @@ export default defineConfig([
       'verdasense/no-arbitrary-values': 'error',
       'verdasense/no-unknown-token-classes': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
+      // Props split off before spreading the rest (TextField) are intentionally unused.
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
       '@typescript-eslint/ban-ts-comment': 'error',
       'no-restricted-imports': [
         'error',

@@ -121,6 +121,9 @@
   --spacing-list-col: 360px;
   --spacing-panel: 440px;
   --spacing-dialog: 480px;
+  --spacing-textarea: 128px;
+  --spacing-auth-card: 896px;
+  --spacing-auth-min: 540px;
   --spacing-content: 1280px;
 
   --radius-sm: 4px;

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 
 import { GallerySections } from '@/app/dev/gallery/GallerySections';
 
@@ -14,8 +14,19 @@ describe('dev gallery', () => {
       'InfoBanner',
       'StateView',
       'SectionHeader',
+      'TextField',
+      'AuthLayout',
     ]) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument();
     }
+  });
+
+  it('shows AuthLayout as sign-in, reset and link-sent', () => {
+    render(<GallerySections />);
+    const block = within(screen.getByRole('region', { name: 'AuthLayout' }));
+    expect(block.getAllByText('Clinician portal')).toHaveLength(3);
+    expect(block.getByRole('form', { name: 'Sign in' })).toBeInTheDocument();
+    expect(block.getByRole('heading', { name: 'Reset password' })).toBeInTheDocument();
+    expect(block.getByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
   });
 });

@@ -109,3 +109,31 @@ Changed: gallery shows a neutral placeholder photo; `--tracking-*` and
 ## 2026-11-21 · Stage 3 batch 1 · round 2 · APPROVE
 
 Counts: lint 0/0 · typecheck clean · tests 247/247 (17 files). Findings: none. Committed.
+
+## 2026-11-21 · Stage 3 batch 2 (auth) · round 1 · FIX
+
+Counts: lint 0/0 · typecheck clean · tests 261/261 (19 files).
+Stitch: Clinician Sign-in (+ error state) and Password Reset unchanged since
+first fetch (same file ids).
+Also in this batch: fixed no-unknown-token-classes treating fractions
+(`top-1/2`) as opacity modifiers; `no-unused-vars` now an error with
+`ignoreRestSiblings`.
+
+Findings:
+1. I claimed the gallery test was extended; the edit hadn't applied
+   (Prettier had reflowed the list). Fixed: TextField and AuthLayout listed,
+   plus a test that AuthLayout shows sign-in, reset and link-sent.
+2. AuthLayout rendered its own <main> + min-h-screen (nested landmarks in
+   the gallery). Fixed: card only; the auth route layout will own <main>.
+3. TextField spread caller props after id/aria (could break label/error
+   links). Fixed: caller props first, aria-describedby merged; new test.
+4. Textarea min height used the list-column width token. Fixed: new
+   `textarea` (128px) token.
+5. Character counter was a live region. Fixed: removed.
+Now 264 tests.
+
+## 2026-11-21 · Stage 3 batch 2 · round 2 · APPROVE
+
+Counts: lint 0/0 · typecheck clean · tests 264/264 (19 files). Findings: none.
+Note: the advisor did not fetch Stitch itself; the "unchanged" Stitch check is the builder's claim.
+Carry forward: AuthLayout brand illustration (owner); the (auth) route layout must own <main>, canvas background and centring.

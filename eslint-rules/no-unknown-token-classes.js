@@ -169,7 +169,8 @@ const RADIUS_SIDES = ['tl', 'tr', 'br', 'bl', 'ss', 'se', 'es', 'ee', 't', 'r', 
 export function checkClass(cls, tokens) {
   let base = cls.split(':').pop().replace(/^!/, '').replace(/!$/, '');
   if (base.startsWith('-')) base = base.slice(1);
-  base = base.replace(/\/\d+$/, ''); // opacity modifier
+  const fraction = /-\d+\/\d+$/.test(base); // w-1/2, top-1/2: a size, not an opacity
+  if (!fraction) base = base.replace(/\/\d+$/, ''); // opacity modifier (bg-primary/10)
   if (base.includes('[') || base.includes('(')) return null; // arbitrary values: no-arbitrary-values
 
   // Radius
@@ -237,7 +238,8 @@ export function checkClass(cls, tokens) {
     if (!base.startsWith(`${prefix}-`)) continue;
     const v = base.slice(prefix.length + 1);
     if (prefix === 'space-x' || prefix === 'space-y') if (v === 'reverse') return null;
-    if (SIZE_KEYWORDS.has(v) || FRACTION.test(v) || tokens.spacing.has(v) || v === '0') return null;
+    if (fraction || SIZE_KEYWORDS.has(v) || FRACTION.test(v) || tokens.spacing.has(v) || v === '0')
+      return null;
     return `spacing/size "${v}" is not a token (${prefix}-)`;
   }
   return null;
