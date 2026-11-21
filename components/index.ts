@@ -19,6 +19,7 @@ export * from '@/components/ui/SectionHeader';
 export * from '@/components/ui/SidePanel';
 export * from '@/components/ui/Skeleton';
 export * from '@/components/ui/StateView';
+export * from '@/components/ui/StatTile';
 export * from '@/components/ui/StatusChip';
 export * from '@/components/ui/Tabs';
 export * from '@/components/ui/TextField';

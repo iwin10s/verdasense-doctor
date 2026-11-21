@@ -358,3 +358,12 @@ wrappers narrow the auth card to ~870px, so its form column starts in the
 artwork's fade zone. The real route and /dev/auth reach 896px. Follow-up.
 Design-doc edits (plan §3 30–31, §11, §4.1, §4.3) are uncommitted in
 ~/VerdaSense (sandbox blocks its .git); owner to commit.
+
+## 2026-11-21 · Stage 3 batch 5 (progress) · round 2 · APPROVE
+
+Owner resolved round 1's ASK_OWNER: Recharts approved (3.11.0, React 19
+peer range confirmed) plus react-is 19.3.1 (the Recharts README requires
+react-is to match React). WoundSizeChart follows as its own step.
+Test-date fix confirmed (caption via changeSinceLabel, asserts U+00A0).
+Counts (whole tree): lint 0/0 · typecheck clean · tests 425/425 (33 files).
+Committed: StatTile + StatStrip only.

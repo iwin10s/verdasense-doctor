@@ -39,6 +39,7 @@ describe('dev gallery', () => {
       'CheckListRow',
       'WoundImageFrame',
       'ImageViewer',
+      'StatTile',
     ]) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument();
     }
