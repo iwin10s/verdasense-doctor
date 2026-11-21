@@ -27,6 +27,18 @@ describe('dev gallery', () => {
       'MetricValue',
       'AreaTrendBadge',
       'ReviewChip',
+      'Breadcrumbs',
+      'Tabs',
+      'ChipGroup',
+      'ListRow',
+      'SidePanel',
+      'WoundThumbnail',
+      'AreaDeltaChip',
+      'TissueCompositionBar',
+      'TissueLegend',
+      'CheckListRow',
+      'WoundImageFrame',
+      'ImageViewer',
     ]) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument();
     }

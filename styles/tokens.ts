@@ -97,6 +97,9 @@ export const spacing = {
   content: 1280,
 } as const;
 
+/** Aspect ratios (Tailwind `aspect-frame`). */
+export const aspect = { frame: '16 / 10' } as const;
+
 /** Smallest allowed font sizes, checked by tests. */
 export const MIN_BODY_PX = 14;
 export const MIN_CAPTION_PX = 12;

@@ -2,6 +2,7 @@
 
 import { AuthSection } from '@/app/dev/gallery/sections/Auth';
 import { FoundationsSection } from '@/app/dev/gallery/sections/Foundations';
+import { RecordsSection } from '@/app/dev/gallery/sections/Records';
 import { ShellPatientsSection } from '@/app/dev/gallery/sections/ShellPatients';
 import { ToastProvider } from '@/components';
 
@@ -11,6 +12,7 @@ export function GallerySections() {
       <FoundationsSection />
       <AuthSection />
       <ShellPatientsSection />
+      <RecordsSection />
     </ToastProvider>
   );
 }

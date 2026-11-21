@@ -161,3 +161,29 @@ text-secondary; SearchField refocuses the input and dedupes empty searches
 ## 2026-11-21 · Stage 3 batch 3 · round 2 · APPROVE
 
 Counts: lint 0/0 · typecheck clean · tests 297/297 (27 files). Findings: none. Stitch check is the builder's claim.
+
+## 2026-11-21 · Stage 3 batch 4 (records) · round 1 · FIX
+
+Counts: lint 0/0 · typecheck clean · tests 322/322.
+Stitch: Patient Detail - Wing Teng and No Tissue Result fetched read-only today.
+
+Findings:
+1. WoundImageFrame had no error state (§4.2: loading, missing, error).
+2. ImageViewer: centre-origin scale hid the top/left of the zoomed photo;
+   a zoom button disabling itself dropped focus out of the modal.
+3. ChipGroup and the image-view chips: radios without roving focus/arrows.
+4. TissueCompositionBar: NaN/negative shares gave bad widths; all-zero drew
+   an empty bar instead of the not-available line.
+
+Changed: frame error state ("Photo couldn't load", no zoom; resets per URL)
+with gallery entry and test; viewer grows the image box with Tailwind
+fractions (h-3/2 w-3/2, h-2/1 w-2/1; checked with Tailwind's compiler: 150% /
+200%) inside an overflow-auto box, focus moves to Reset at a limit, and
+useModalFocus pulls focus back in when Tab is pressed from outside; shared
+rovingIndex helper used by Tabs, ChipGroup and the view chips (tests);
+tissue values cleaned once for widths and summary, zero total → not
+available (tests). Now 329 tests.
+
+## 2026-11-21 · Stage 3 batch 4 · round 2 · APPROVE
+
+Counts: lint 0/0 · typecheck clean · tests 329/329 (29 files). Findings: none.

@@ -1,7 +1,15 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { colors, MIN_BODY_PX, MIN_CAPTION_PX, radii, spacing, typography } from '@/styles/tokens';
+import {
+  aspect,
+  colors,
+  MIN_BODY_PX,
+  MIN_CAPTION_PX,
+  radii,
+  spacing,
+  typography,
+} from '@/styles/tokens';
 
 const css = readFileSync(path.resolve(import.meta.dirname, '../app/globals.css'), 'utf8');
 const vars = new Map<string, string>();
@@ -26,6 +34,10 @@ describe('tokens: globals.css @theme matches styles/tokens.ts', () => {
   it('spacing is named tokens only: no numeric base', () => {
     expect(vars.get('spacing-*')).toBe('initial');
     expect(vars.has('spacing')).toBe(false);
+  });
+
+  it.each(Object.entries(aspect))('aspect %s', (name, ratio) => {
+    expect(vars.get(`aspect-${name}`)).toBe(ratio);
   });
 
   it.each(Object.entries(radii))('radius %s', (name, px) => {
