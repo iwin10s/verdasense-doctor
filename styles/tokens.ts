@@ -79,8 +79,10 @@ export const spacing = {
   lg: 24,
   xl: 32,
   '2xl': 48,
+  '3xl': 64,
   'icon-sm': 16,
   'icon-md': 20,
+  'icon-lg': 32,
   'avatar-sm': 32,
   'avatar-md': 40,
   'avatar-lg': 48,
@@ -94,6 +96,8 @@ export const spacing = {
   panel: 440,
   dialog: 480,
   textarea: 128,
+  /** Width of the roster's search field (Stitch Patients). */
+  search: 288,
   /** Plot height of WoundSizeChart. */
   chart: 240,
   'auth-card': 896,

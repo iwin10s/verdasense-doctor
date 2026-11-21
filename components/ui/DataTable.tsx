@@ -16,6 +16,8 @@ export interface Column<T> {
   align?: 'left' | 'right';
   /** Visually hidden header (e.g. a chevron column). */
   hideHeader?: boolean;
+  /** Placeholder while loading (default: one text bar), e.g. avatar + two lines. */
+  loadingCell?: () => ReactNode;
 }
 
 export interface DataTableProps<T> {
@@ -105,7 +107,7 @@ export function DataTable<T>({
               <tr key={`loading-${i}`} className="border-b border-divider">
                 {columns.map((c) => (
                   <td key={c.key} className="px-md py-smd">
-                    <Skeleton shape="text" />
+                    {c.loadingCell ? c.loadingCell() : <Skeleton shape="text" />}
                   </td>
                 ))}
               </tr>

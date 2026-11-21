@@ -525,3 +525,39 @@ no changes. Committed.
 
 Shared components (§4.1–4.3, 41) and the dev gallery are done; owner's
 Turbopack build + e2e (26/26) passed. Next: stage 4, screens on sample data.
+
+## 2026-11-21 · Stage 4: Patients screen · round 1 (code) · ASK_OWNER
+
+Findings: (1) fidelity images and the 1024px check not done yet (owner must
+run `npm run dev:sample`); (2) owner decision: live Toast "New check from
+<name> · <site>" vs "New check" (§2.9 example); (3) shell labels hard-coded,
+fixed: features/shell/copy.ts.
+Counts: lint 0/0 · typecheck clean · tests 506/506 (40 files) · Prettier clean.
+
+## 2026-11-21 · Stage 4: Patients screen · round 2 (fidelity) · FIX
+
+Owner ran `npm run dev:sample`; captured all six states at 1280 (Chrome
+viewport 747px tall, so pairs compare 1280 × 747) and checked 1024 in a
+1024px frame. Fixed while capturing: `min-w-0` (and every `-0` spacing
+class) compiled to nothing since stage 1 → `min-w-none`, lint rule flags
+`-0`; table fit at 1024 (wrapping, U+00A0 number+unit); search width token
+`search` 288; Sidebar brand 15px, footer no longer truncates; loading
+skeleton avatar + two lines (`Column.loadingCell`); check:bundle scans
+server too; `?fire=1`.
+Findings: empty/no-matches smaller than Stitch; curly vs straight quotes;
+Retry colour not listed; loading captured mid-pulse, page placeholders
+differ; 1024 image predated the sidebar fix.
+Counts: lint 0/0 · typecheck clean · tests 511/511.
+
+## 2026-11-21 · Stage 4: Patients screen · round 3 · ASK_OWNER
+
+All round-2 findings fixed: StateView `size="lg"` (tokens `3xl` 64,
+`icon-lg` 32); straight quotes; differences 16a, 18a, 18b, 19a listed;
+loading recaptured without animation; 1024 recaptured (no truncation).
+Composites rebuilt without palette quantization. Gallery shows StateView
+lg + text action (advisor note).
+Owner decisions: Toast wording (difference 22), logo asset (difference 1).
+Counts: lint 0/0 · typecheck clean · tests 516/516 (40 files) · Prettier
+clean · sandbox build + check:bundle OK. Nothing committed.
+
+Owner approved the fidelity images; Toast wording kept (plan §3 decision 33). Committed.

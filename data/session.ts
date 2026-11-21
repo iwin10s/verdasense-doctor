@@ -1,0 +1,28 @@
+/** The signed-in doctor (`public.doctors`, plan §4.1). */
+import { z } from 'zod';
+
+import type { Doctor } from '@/data/types';
+
+export const doctorRowSchema = z.object({
+  user_id: z.string(),
+  display_name: z.string().nullish(),
+  specialty: z.string().nullish(),
+  photo_url: z.string().nullish(),
+});
+export type DoctorRow = z.input<typeof doctorRowSchema>;
+
+export function parseDoctorRow(row: unknown): Doctor {
+  const r = doctorRowSchema.parse(row);
+  const text = (v: string | null | undefined) => (v && v.trim() !== '' ? v.trim() : null);
+  return {
+    id: r.user_id,
+    displayName: text(r.display_name),
+    specialty: text(r.specialty),
+    photoUrl: text(r.photo_url),
+  };
+}
+
+export interface SessionRepository {
+  currentDoctor(): Promise<Doctor>;
+  signOut(): Promise<void>;
+}

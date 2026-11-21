@@ -7,7 +7,8 @@ export function PageHeader({
   actions,
 }: {
   title: string;
-  count?: string;
+  /** "24 patients", or a Skeleton while loading. */
+  count?: ReactNode;
   actions?: ReactNode;
 }) {
   return (

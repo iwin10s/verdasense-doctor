@@ -56,3 +56,32 @@ describe('e2e servers use their own build folders', () => {
     expect(servers.map((s) => s.env?.NEXT_DIST_DIR)).toEqual(['.next-e2e', '.next-e2e-dev']);
   });
 });
+
+describe('DATA_SOURCE guard (architecture §2.2)', () => {
+  const withEnv = (value: string | undefined, fn: () => void) => {
+    const before = process.env.DATA_SOURCE;
+    if (value === undefined) delete process.env.DATA_SOURCE;
+    else process.env.DATA_SOURCE = value;
+    try {
+      fn();
+    } finally {
+      if (before === undefined) delete process.env.DATA_SOURCE;
+      else process.env.DATA_SOURCE = before;
+    }
+  };
+  it('a production build with DATA_SOURCE=sample fails', () => {
+    withEnv('sample', () =>
+      expect(() => nextConfig(PHASE_PRODUCTION_BUILD)).toThrow(/development only/),
+    );
+  });
+  it('the dev server may use sample data; it is inlined for client code', () => {
+    withEnv('sample', () =>
+      expect(nextConfig(PHASE_DEVELOPMENT_SERVER).env).toEqual({ DATA_SOURCE: 'sample' }),
+    );
+  });
+  it('default is supabase', () => {
+    withEnv(undefined, () =>
+      expect(nextConfig(PHASE_PRODUCTION_BUILD).env).toEqual({ DATA_SOURCE: 'supabase' }),
+    );
+  });
+});

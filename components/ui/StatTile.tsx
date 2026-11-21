@@ -22,7 +22,7 @@ export interface StatTileProps {
 export function StatTile({ label, value, aside, caption, className }: StatTileProps) {
   const missing = value === null || value === undefined || value === '';
   return (
-    <div className={cn('flex min-w-0 flex-col gap-xs', className)}>
+    <div className={cn('flex min-w-none flex-col gap-xs', className)}>
       <span className="text-label-sm text-secondary uppercase">{label}</span>
       <div className="flex flex-wrap items-baseline gap-sm text-headline-md text-heading">
         {missing ? (

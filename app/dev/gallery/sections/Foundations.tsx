@@ -105,6 +105,16 @@ export function FoundationsSection() {
           <StateView kind="loading" title="Loading patients" />
         </Card>
         <Card className="w-panel">
+          {/* size lg + a quiet text action (Patients: no matches) */}
+          <StateView
+            kind="empty"
+            size="lg"
+            title="No patients match 'Xu'"
+            message="Check the spelling, or try another part of the name."
+            action={{ label: 'Clear search', icon: RefreshCw, variant: 'text', onClick: noop }}
+          />
+        </Card>
+        <Card className="w-panel">
           <StateView
             kind="empty"
             title="No patients yet"

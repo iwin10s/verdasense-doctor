@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 /**
  * Dev-only routes (the gallery, /dev/auth) are files named `page.dev.tsx`.
@@ -9,11 +9,26 @@ import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 export const DEV_PAGE_EXTENSIONS = ['dev.tsx', 'tsx', 'ts'];
 export const PROD_PAGE_EXTENSIONS = ['tsx', 'ts'];
 
+/** `DATA_SOURCE` picks the repositories: `supabase` (default) or `sample`. */
+export const dataSourceOf = (env: NodeJS.ProcessEnv) =>
+  env.DATA_SOURCE === 'sample' ? 'sample' : 'supabase';
+
 export default function nextConfig(phase: string): NextConfig {
+  const dataSource = dataSourceOf(process.env);
+  // Sample data, the sample signed-in doctor and "Fire live event" must never
+  // ship (architecture §2.2): a production build with DATA_SOURCE=sample fails.
+  if (phase === PHASE_PRODUCTION_BUILD && dataSource === 'sample') {
+    throw new Error(
+      'DATA_SOURCE=sample is for development only; a production build must not use sample data.',
+    );
+  }
   return {
     reactStrictMode: true,
     poweredByHeader: false,
     pageExtensions: phase === PHASE_DEVELOPMENT_SERVER ? DEV_PAGE_EXTENSIONS : PROD_PAGE_EXTENSIONS,
+    // Inlined into server and client code, so the sample branch is dead code
+    // (and dropped) in any build that doesn't use it.
+    env: { DATA_SOURCE: dataSource },
     // Lets sandboxed or e2e runs use their own build folder instead of the
     // owner's .next (a sandboxed Turbopack run can leave a failed task in the
     // cache). Default .next.

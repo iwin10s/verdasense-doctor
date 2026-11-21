@@ -16,7 +16,7 @@ export function AppShell({
   return (
     <div className="flex min-h-screen bg-canvas">
       {sidebar}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-none flex-1 flex-col">
         {topBar}
         <main className="flex flex-1 flex-col gap-lg p-lg">{children}</main>
       </div>

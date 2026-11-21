@@ -24,7 +24,7 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <div className={cn('flex items-end justify-between gap-md', className)}>
-      <div className="min-w-0">
+      <div className="min-w-none">
         {overline && <p className="text-label-sm text-secondary uppercase">{overline}</p>}
         <Heading className="text-title-md text-heading">{title}</Heading>
       </div>

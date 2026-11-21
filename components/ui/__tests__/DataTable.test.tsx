@@ -75,4 +75,21 @@ describe('DataTable', () => {
     const header = screen.getByRole('rowheader', { name: 'Today, 20 Oct' });
     expect(within(header.closest('tr')!).getByText('Today, 20 Oct')).toBeInTheDocument();
   });
+  it('a column can supply its own loading placeholder', () => {
+    const withCustom: Column<Row>[] = [
+      { ...columns[0]!, loadingCell: () => <span data-testid="custom-loading" /> },
+      columns[1]!,
+    ];
+    render(
+      <DataTable
+        caption="Patients"
+        columns={withCustom}
+        rows={[]}
+        getRowKey={(r) => r.id}
+        loading
+        loadingRows={2}
+      />,
+    );
+    expect(screen.getAllByTestId('custom-loading')).toHaveLength(2);
+  });
 });

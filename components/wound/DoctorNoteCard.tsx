@@ -69,7 +69,7 @@ export function DoctorNoteCard({
           alt={checkDate ? `Check photo, ${checkDate}` : 'Check photo'}
         />
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-xs">
+      <div className="flex min-w-none flex-1 flex-col gap-xs">
         <div className="flex items-start justify-between gap-sm">
           <div className="flex flex-wrap items-center gap-x-sm gap-y-xs">
             {notedAt && <span className="text-label-md text-heading">{notedAt}</span>}

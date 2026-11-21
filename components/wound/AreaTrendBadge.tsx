@@ -36,7 +36,7 @@ export function AreaTrendBadge({
         className,
       )}
     >
-      <Icon aria-hidden className="size-icon-sm" />
+      <Icon aria-hidden className="size-icon-sm shrink-0" />
       {TREND_LABELS[trend]}
     </span>
   );

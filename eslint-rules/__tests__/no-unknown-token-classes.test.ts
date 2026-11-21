@@ -18,7 +18,7 @@ tester.run('no-unknown-token-classes', rule, {
       code: '<p className="hover:bg-surface-subtle focus-visible:ring-2 ring-primary border border-border" />',
     },
     {
-      code: '<p className="w-sidebar h-touch min-w-0 w-full max-w-content size-avatar-md text-center" />',
+      code: '<p className="w-sidebar h-touch min-w-none w-full max-w-content size-avatar-md text-center" />',
     },
     {
       code: '<p className="border-b border-divider rounded-full rounded-t-lg -mt-xs bg-primary/10" />',
@@ -32,6 +32,12 @@ tester.run('no-unknown-token-classes', rule, {
   ],
   invalid: [
     { code: '<p className="text-blue-500" />', errors: [{ messageId: 'unknown' }] },
+    // The default spacing scale is reset: `-0` compiles to nothing (use `-none`).
+    { code: '<p className="min-w-0" />', errors: [{ messageId: 'unknown' }] },
+    {
+      code: '<p className="gap-0 inset-0" />',
+      errors: [{ messageId: 'unknown' }, { messageId: 'unknown' }],
+    },
     { code: '<p className="p-13" />', errors: [{ messageId: 'unknown' }] },
     { code: '<p className="w-72" />', errors: [{ messageId: 'unknown' }] },
     { code: '<p className="rounded-3xl" />', errors: [{ messageId: 'unknown' }] },

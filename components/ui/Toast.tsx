@@ -102,7 +102,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
       className="pointer-events-auto flex items-start gap-sm rounded-lg border border-border bg-surface p-smd"
     >
       <Icon aria-hidden className={cn('mt-2xs size-icon-md shrink-0', tone.iconClass)} />
-      <p className="min-w-0 flex-1 text-body-sm text-body">{toast.message}</p>
+      <p className="min-w-none flex-1 text-body-sm text-body">{toast.message}</p>
       {toast.action && (
         <button
           type="button"

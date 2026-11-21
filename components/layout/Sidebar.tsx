@@ -34,7 +34,7 @@ export function Sidebar({ items, doctor, onSignOut }: SidebarProps) {
     <aside className="sticky top-none flex h-screen w-sidebar shrink-0 flex-col justify-between border-r border-border bg-surface p-page">
       <div className="flex flex-col gap-lg">
         <div className="flex flex-col">
-          <span className="text-title-md text-heading">VerdaSense Clinic</span>
+          <span className="text-body-md font-semibold text-heading">VerdaSense Clinic</span>
           <span className="text-label-sm text-secondary">Clinic Portal</span>
         </div>
         <nav aria-label="Main">
@@ -62,15 +62,15 @@ export function Sidebar({ items, doctor, onSignOut }: SidebarProps) {
           </ul>
         </nav>
       </div>
-      <div className="flex items-center justify-between gap-sm border-t border-divider pt-md">
-        <div className="flex min-w-0 items-center gap-smd">
+      <div className="flex items-center justify-between gap-xs border-t border-divider pt-md">
+        <div className="flex min-w-none items-center gap-sm">
           <Avatar
             size="sm"
             label={doctor.name ?? 'Signed-in doctor'}
             initials={doctor.initials}
             photoUrl={doctor.photoUrl}
           />
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-none flex-col">
             {doctor.name && (
               <span className="truncate text-label-md text-heading">{doctor.name}</span>
             )}
@@ -82,7 +82,7 @@ export function Sidebar({ items, doctor, onSignOut }: SidebarProps) {
         <button
           type="button"
           onClick={onSignOut}
-          className="flex min-h-touch shrink-0 items-center gap-xs rounded-lg px-sm text-label-md text-secondary hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
+          className="flex min-h-touch shrink-0 items-center gap-2xs rounded-lg px-xs text-label-md text-secondary hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
         >
           <LogOut aria-hidden className="size-icon-sm" />
           Sign out

@@ -58,4 +58,8 @@ describe('AppShell, TopBar, PageHeader', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Patients' })).toBeInTheDocument();
     expect(screen.getByText('24 patients')).toBeInTheDocument();
   });
+  it('PageHeader count can be a node (e.g. a skeleton while loading)', () => {
+    render(<PageHeader title="Patients" count={<span data-testid="count-skeleton" />} />);
+    expect(screen.getByTestId('count-skeleton')).toBeInTheDocument();
+  });
 });

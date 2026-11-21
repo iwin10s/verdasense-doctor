@@ -47,7 +47,7 @@ export function InfoBanner({ tone = 'info', title, children, action, className }
       )}
     >
       <Icon aria-hidden className={cn('mt-2xs size-icon-md shrink-0', t.iconClass)} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-none flex-1">
         {title && <p className="font-semibold text-heading">{title}</p>}
         <div>{children}</div>
       </div>

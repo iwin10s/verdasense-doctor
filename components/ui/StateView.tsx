@@ -26,8 +26,11 @@ export interface StateViewProps {
   title: string;
   message?: string;
   icon?: LucideIcon;
-  action?: { label: string; onClick: () => void; icon?: LucideIcon };
+  /** `text` for a quiet link-style action (e.g. "Clear search"); primary by default. */
+  action?: { label: string; onClick: () => void; icon?: LucideIcon; variant?: 'primary' | 'text' };
   layout?: 'inline' | 'page';
+  /** `lg`: a larger icon and more space, for a whole empty list (Stitch Patients). */
+  size?: 'md' | 'lg';
   className?: string;
 }
 
@@ -38,6 +41,7 @@ export function StateView({
   icon,
   action,
   layout = 'inline',
+  size = 'md',
   className,
 }: StateViewProps) {
   const k = KINDS[kind];
@@ -48,22 +52,32 @@ export function StateView({
       aria-busy={kind === 'loading' || undefined}
       className={cn(
         'flex flex-col items-center justify-center gap-sm px-md text-center',
-        layout === 'page' ? 'min-h-panel py-2xl' : 'py-xl',
+        layout === 'page' ? 'min-h-panel py-2xl' : size === 'lg' ? 'py-3xl' : 'py-xl',
         className,
       )}
     >
       <span
         className={cn(
-          'mb-xs flex size-avatar-lg items-center justify-center rounded-full',
+          'mb-xs flex items-center justify-center rounded-full',
+          size === 'lg' ? 'size-thumb-md' : 'size-avatar-lg',
           k.circle,
         )}
       >
-        <Icon aria-hidden className={cn('size-icon-md', k.spin && 'animate-spin')} />
+        <Icon
+          aria-hidden
+          className={cn(size === 'lg' ? 'size-icon-lg' : 'size-icon-md', k.spin && 'animate-spin')}
+        />
       </span>
       <h2 className="text-headline-sm text-heading">{title}</h2>
       {message && <p className="max-w-dialog text-body-sm text-secondary">{message}</p>}
       {action && (
-        <Button size="sm" icon={action.icon} onClick={action.onClick} className="mt-sm">
+        <Button
+          size="sm"
+          variant={action.variant ?? 'primary'}
+          icon={action.icon}
+          onClick={action.onClick}
+          className="mt-sm"
+        >
           {action.label}
         </Button>
       )}

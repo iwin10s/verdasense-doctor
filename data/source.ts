@@ -1,0 +1,49 @@
+/**
+ * The one place that picks the repositories (architecture §2.2):
+ * DATA_SOURCE=sample → data/sample (dev only; a production build with it
+ * fails in next.config.ts), otherwise Supabase. The sample modules are only
+ * imported behind that switch, so they're dropped from other builds.
+ */
+import type { ChecksRepository } from '@/data/checks';
+import type { NotesRepository } from '@/data/notes';
+import type { PatientsRepository } from '@/data/patients';
+import type { LiveFeed } from '@/data/realtime';
+import type { SessionRepository } from '@/data/session';
+import { DataError } from '@/data/types';
+
+export interface Repositories {
+  patients: PatientsRepository;
+  checks: ChecksRepository;
+  notes: NotesRepository;
+  session: SessionRepository;
+  live: LiveFeed;
+}
+
+let cached: Promise<Repositories> | null = null;
+
+export function repositories(): Promise<Repositories> {
+  // Written out (not a helper call) so the bundler can fold the inlined
+  // DATA_SOURCE and drop the sample import from other builds.
+  cached ??=
+    process.env.DATA_SOURCE === 'sample'
+      ? import('@/data/sample/repositories').then((m) => m.sampleRepositories())
+      : Promise.resolve(supabasePending());
+  return cached;
+}
+
+/** Supabase repositories arrive in stage 6 (architecture §9); until then every call fails clearly. */
+function supabasePending(): Repositories {
+  const fail = async (): Promise<never> => {
+    throw new DataError(
+      'Unexpected',
+      'Supabase repositories are not built yet (stage 6). Run with DATA_SOURCE=sample.',
+    );
+  };
+  return {
+    patients: { list: fail },
+    checks: { listForClinic: fail },
+    notes: { listForClinic: fail },
+    session: { currentDoctor: fail, signOut: fail },
+    live: { subscribe: () => () => {} },
+  };
+}

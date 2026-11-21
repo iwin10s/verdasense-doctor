@@ -37,4 +37,25 @@ describe('StateView', () => {
     render(<StateView kind="success" layout="page" title="Check your email" />);
     expect(screen.getByRole('status')).toHaveClass('min-h-panel');
   });
+  it('action can be a quiet text button', async () => {
+    const onClick = vi.fn();
+    render(
+      <StateView
+        kind="empty"
+        title="No matches"
+        action={{ label: 'Clear search', variant: 'text', onClick }}
+      />,
+    );
+    const btn = screen.getByRole('button', { name: 'Clear search' });
+    expect(btn).toHaveClass('text-primary');
+    expect(btn).not.toHaveClass('bg-primary');
+    btn.click();
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+  it('lg size: bigger icon circle and more space', () => {
+    const { container } = render(<StateView kind="empty" size="lg" title="No patients yet" />);
+    expect(container.firstElementChild).toHaveClass('py-3xl');
+    expect(container.querySelector('.size-thumb-md')).not.toBeNull();
+    expect(container.querySelector('svg')).toHaveClass('size-icon-lg');
+  });
 });

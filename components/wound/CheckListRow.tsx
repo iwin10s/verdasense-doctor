@@ -43,7 +43,7 @@ export function CheckListRow({
         alt={`Check photo, ${date}`}
         size={compact ? 'sm' : 'md'}
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-xs">
+      <div className="flex min-w-none flex-1 flex-col gap-xs">
         <div className="flex items-baseline justify-between gap-sm">
           <span
             className={cn(

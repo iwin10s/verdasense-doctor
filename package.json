@@ -8,7 +8,9 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:sample": "DATA_SOURCE=sample next dev",
     "build": "next build",
+    "check:bundle": "node scripts/check-no-sample.mjs",
     "start": "next start",
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit",
@@ -19,15 +21,19 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@hookform/resolvers": "7.0.7",
+    "@tanstack/react-query": "5.107.2",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.77.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "7.92.0",
     "react-is": "19.3.1",
     "recharts": "3.11.0",
-    "tailwind-merge": "3.7.1"
+    "tailwind-merge": "3.7.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

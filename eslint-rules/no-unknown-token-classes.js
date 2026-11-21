@@ -238,8 +238,11 @@ export function checkClass(cls, tokens) {
     if (!base.startsWith(`${prefix}-`)) continue;
     const v = base.slice(prefix.length + 1);
     if (prefix === 'space-x' || prefix === 'space-y') if (v === 'reverse') return null;
-    if (fraction || SIZE_KEYWORDS.has(v) || FRACTION.test(v) || tokens.spacing.has(v) || v === '0')
-      return null;
+    // No bare `-0`: the default spacing scale is reset, so `min-w-0` would
+    // compile to nothing. Use the `none` token (`min-w-none`).
+    if (fraction || SIZE_KEYWORDS.has(v) || FRACTION.test(v) || tokens.spacing.has(v)) return null;
+    if (v === '0')
+      return `spacing "0" compiles to nothing here; use the "none" token (${prefix}-none)`;
     return `spacing/size "${v}" is not a token (${prefix}-)`;
   }
   return null;

@@ -108,8 +108,10 @@
   --spacing-lg: 24px;
   --spacing-xl: 32px;
   --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
   --spacing-icon-sm: 16px;
   --spacing-icon-md: 20px;
+  --spacing-icon-lg: 32px;
   --spacing-avatar-sm: 32px;
   --spacing-avatar-md: 40px;
   --spacing-avatar-lg: 48px;
@@ -124,6 +126,7 @@
   --spacing-dialog: 480px;
   --spacing-textarea: 128px;
   --spacing-chart: 240px;
+  --spacing-search: 288px;
   --spacing-auth-card: 896px;
   --spacing-auth-min: 540px;
   --spacing-content: 1280px;

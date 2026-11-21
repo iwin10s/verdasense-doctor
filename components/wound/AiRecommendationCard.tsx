@@ -156,7 +156,7 @@ export function AiRecommendationCard({
                   src={summary.thumbnailSrc}
                   alt={checkDate ? `Check photo, ${checkDate}` : 'Check photo'}
                 />
-                <div className="flex min-w-0 flex-col">
+                <div className="flex min-w-none flex-col">
                   <span className="text-title-md text-primary">{summary.area}</span>
                   {summary.tissue && (
                     <span className="flex items-center gap-xs text-body-sm text-secondary">
