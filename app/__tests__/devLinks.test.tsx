@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 
-import GalleryPage from '@/app/dev/gallery/page';
-import DevIndex from '@/app/dev/page';
+import GalleryPage from '@/app/dev/gallery/page.dev';
+import DevIndex from '@/app/dev/page.dev';
 import Home from '@/app/page';
 
 const nav = vi.hoisted(() => ({

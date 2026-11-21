@@ -10,3 +10,7 @@ next-env.d.ts
 .env*
 !.env.example
 .DS_Store
+# Separate build folders (NEXT_DIST_DIR): Claude's sandbox builds and the e2e servers
+/.next-sandbox/
+/.next-e2e/
+/.next-e2e-dev/

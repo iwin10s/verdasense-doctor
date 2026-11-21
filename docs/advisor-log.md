@@ -513,3 +513,15 @@ run `rm -rf .next .next-e2e .next-e2e-dev && npm run build && npm run test:e2e`
 and confirm 26/26 before this step is committed and stage 3 closes.
 Counts: lint 0/0 · typecheck clean · tests 481/481 (37 files) · Prettier clean.
 Batch 6 committed separately (owner OK; reviewed with no findings).
+
+## 2026-11-21 · Owner request: dev routes + build/e2e setup · APPROVE (owner e2e)
+
+Owner's terminal (fresh .next, .next-e2e, .next-e2e-dev): npm run test:e2e
+26/26 (10 prod-no-dev 404 + no-link, 2 smoke, 14 gallery on the dev
+server), Chromium + WebKit. Per the advisor's round 2, that is APPROVE with
+no changes. Committed.
+
+## 2026-11-21 · STAGE 3 CLOSED
+
+Shared components (§4.1–4.3, 41) and the dev gallery are done; owner's
+Turbopack build + e2e (26/26) passed. Next: stage 4, screens on sample data.

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
-import AuthPreview from '@/app/dev/auth/page';
+import AuthPreview from '@/app/dev/auth/page.dev';
 
 vi.mock('next/navigation', () => ({
   notFound: () => {

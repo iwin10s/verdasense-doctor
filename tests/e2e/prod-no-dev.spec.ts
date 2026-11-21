@@ -1,0 +1,14 @@
+import { expect, test } from '@playwright/test';
+
+// Runs against the production build (port 3100): dev-only routes must not ship.
+for (const route of ['/dev', '/dev/gallery', '/dev/auth', '/dev/auth?state=error']) {
+  test(`production build returns 404 for ${route}`, async ({ request }) => {
+    const res = await request.get(route, { maxRedirects: 0 });
+    expect(res.status()).toBe(404);
+  });
+}
+
+test('production home page has no gallery link', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /gallery/i })).toHaveCount(0);
+});

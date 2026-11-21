@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // NFR-02: Chromium and WebKit (Chrome and Safari).
-// Two servers: the production build (screens; /dev is 404 there) on 3100,
-// and `next dev` on 3101 for the dev-only component gallery.
+// Two servers, each with its own build folder (NEXT_DIST_DIR), so they never
+// share a Turbopack cache with each other or with the owner's `.next`:
+// - the production build on 3100 (screens; /dev is not built there),
+// - `next dev` on 3101 for the dev-only component gallery.
 const GALLERY = /gallery\.spec\.ts/;
 
 export default defineConfig({
@@ -34,13 +36,15 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npm run build && npx next start -p 3100',
+      command: 'npx next build && npx next start -p 3100',
+      env: { NEXT_DIST_DIR: '.next-e2e' },
       url: 'http://localhost:3100',
       reuseExistingServer: false,
       timeout: 240_000,
     },
     {
       command: 'npx next dev -p 3101',
+      env: { NEXT_DIST_DIR: '.next-e2e-dev' },
       url: 'http://localhost:3101/dev/gallery',
       reuseExistingServer: false,
       timeout: 240_000,

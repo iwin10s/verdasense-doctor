@@ -91,6 +91,15 @@
   used/created, anything that doesn't match Stitch.
 - Commit locally after an advisor APPROVE (see Advisor loop). Conventional subject
   (feat/fix/refactor/docs/test/chore), ~50 chars, then at most 5 short bullets.
+- Delete `.next` before handing a build over to me: a build or dev run inside the
+  sandbox can leave a cached Turbopack failure ("binding to a port: Operation not
+  permitted") that breaks my next build. `rm -rf` is denied for Claude, so ask me to
+  run `! rm -rf .next`, and say so in the stop summary.
+- Claude's builds: `NEXT_DIST_DIR=.next-sandbox npx next build --webpack` only (own
+  folder, PostCSS in-process, no port); never write to `.next`. No e2e or `next dev`
+  inside the sandbox until I say so.
+- My Turbopack build (`npm run build`) and my e2e run (`npm run test:e2e`) are the
+  authority before a stage closes; Claude's sandbox checks don't replace them.
 
 ## Advisor loop
 - After every step (a component batch, a screen, a port), call the `build-advisor`
