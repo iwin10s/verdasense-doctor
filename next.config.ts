@@ -31,11 +31,13 @@ export default function nextConfig(phase: string): NextConfig {
     pageExtensions: phase === PHASE_DEVELOPMENT_SERVER ? DEV_PAGE_EXTENSIONS : PROD_PAGE_EXTENSIONS,
     // Inlined into server and client code, so the sample branch is dead code
     // (and dropped) in any build that doesn't use it.
-    // HAS_LOGO: public/logo.svg exists (owner-supplied). Checked when the
+    // HAS_LOGO: public/logo/logo.webp exists (64px, made with Next's bundled
+    // sharp from the owner's assets/brand/healingVision_icon.png, which is
+    // kept out of public/ so it is never served). Checked when the
     // server or build starts, so add the file and restart `next dev`.
     env: {
       DATA_SOURCE: dataSource,
-      HAS_LOGO: existsSync(path.join(process.cwd(), 'public/logo.svg')) ? '1' : '0',
+      HAS_LOGO: existsSync(path.join(process.cwd(), 'public/logo/logo.webp')) ? '1' : '0',
     },
     // Lets sandboxed or e2e runs use their own build folder instead of the
     // owner's .next (a sandboxed Turbopack run can leave a failed task in the

@@ -35,7 +35,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     <AppShell
       sidebar={
         <Sidebar
-          logoSrc={process.env.HAS_LOGO === '1' ? '/logo.svg' : null}
+          logoSrc={process.env.HAS_LOGO === '1' ? '/logo/logo.webp' : null}
           items={SECTIONS.map((s) => ({ ...s, active: s === section }))}
           doctor={{
             name,

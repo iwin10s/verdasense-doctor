@@ -68,12 +68,12 @@ describe('AppShell, TopBar, PageHeader', () => {
         items={items}
         doctor={{ name: 'Dr. Aria' }}
         onSignOut={() => {}}
-        logoSrc="/logo.svg"
+        logoSrc="/logo/logo.webp"
       />,
     );
-    expect(container.querySelector('img[src="/logo.svg"]')).toHaveAttribute('alt', '');
+    expect(container.querySelector('img[src="/logo/logo.webp"]')).toHaveAttribute('alt', '');
     rerender(<Sidebar items={items} doctor={{ name: 'Dr. Aria' }} onSignOut={() => {}} />);
-    expect(container.querySelector('img[src="/logo.svg"]')).toBeNull();
+    expect(container.querySelector('img[src="/logo/logo.webp"]')).toBeNull();
     expect(container.textContent).toContain('VerdaSense Clinic');
   });
 });

@@ -35,7 +35,7 @@ const nav = (active: string) => [
   },
 ];
 
-// Neutral placeholder logo (the real one is the owner's public/logo.svg),
+// Neutral placeholder logo (the real one is public/logo/logo.webp),
 // coloured from the tokens.
 const SAMPLE_LOGO =
   'data:image/svg+xml;utf8,' +

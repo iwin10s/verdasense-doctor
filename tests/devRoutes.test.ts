@@ -86,10 +86,10 @@ describe('DATA_SOURCE guard (architecture §2.2)', () => {
   });
 });
 
-describe('logo (public/logo.svg, owner-supplied)', () => {
+describe('logo (public/logo/logo.webp, owner-supplied)', () => {
   it('HAS_LOGO tells the app whether the file exists', async () => {
     const { existsSync } = await import('node:fs');
-    const expected = existsSync(path.join(process.cwd(), 'public/logo.svg')) ? '1' : '0';
+    const expected = existsSync(path.join(process.cwd(), 'public/logo/logo.webp')) ? '1' : '0';
     expect(nextConfig(PHASE_DEVELOPMENT_SERVER).env?.HAS_LOGO).toBe(expected);
   });
 });
