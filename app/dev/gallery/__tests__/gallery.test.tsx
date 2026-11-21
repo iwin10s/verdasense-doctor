@@ -44,11 +44,13 @@ describe('dev gallery', () => {
     }
   });
 
-  it('shows AuthLayout as sign-in, reset and link-sent', () => {
+  it('shows AuthLayout in all four states: sign-in, error, reset, link sent', () => {
     render(<GallerySections />);
     const block = within(screen.getByRole('region', { name: 'AuthLayout' }));
-    expect(block.getAllByText('Clinician portal')).toHaveLength(3);
-    expect(block.getByRole('form', { name: 'Sign in' })).toBeInTheDocument();
+    expect(block.getAllByText('Clinician portal')).toHaveLength(4);
+    expect(block.getAllByRole('form', { name: 'Sign in' })).toHaveLength(2);
+    expect(block.getByText('Incorrect email or password')).toBeInTheDocument();
+    expect(block.getAllByTestId('auth-illustration')).toHaveLength(4);
     expect(block.getByRole('heading', { name: 'Reset password' })).toBeInTheDocument();
     expect(block.getByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
   });

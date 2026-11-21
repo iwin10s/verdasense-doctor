@@ -3,8 +3,9 @@
 /**
  * ChipGroup (mirrors the app's SelectChip): single-select pills, e.g. wound
  * sites ("Left leg (5 checks)"). A radiogroup with roving focus: one Tab stop
- * (the checked chip); arrow keys, Home and End move and select. The selected
- * chip is tonal with a primary border and a dot, so selection isn't colour alone.
+ * (the checked chip); arrow keys, Home and End move and select. Selected is
+ * clear without colour alone (owner decision, no dot): filled background and
+ * semibold text, against outlined chips with regular text; aria-checked too.
  */
 import { type KeyboardEvent, useRef } from 'react';
 
@@ -53,13 +54,12 @@ export function ChipGroup({ label, options, value, onChange }: ChipGroupProps) {
             onClick={() => onChange(o.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'flex min-h-touch items-center gap-sm rounded-full border px-smd text-label-md focus-visible:outline-2 focus-visible:outline-primary',
+              'flex min-h-touch items-center rounded-full border px-smd focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
               selected
-                ? 'border-primary bg-surface-subtle text-primary'
-                : 'border-border bg-surface text-secondary hover:bg-surface-subtle hover:text-body',
+                ? 'border-primary bg-primary text-label-md text-on-primary'
+                : 'border-border bg-surface text-body-sm text-secondary hover:bg-surface-subtle hover:text-body',
             )}
           >
-            {selected && <span aria-hidden className="size-sm rounded-full bg-primary" />}
             {o.label}
           </button>
         );

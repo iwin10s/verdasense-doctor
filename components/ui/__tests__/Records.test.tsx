@@ -83,7 +83,14 @@ describe('ChipGroup', () => {
     );
     const leg = screen.getByRole('radio', { name: 'Left leg (5 checks)' });
     expect(leg).toHaveAttribute('aria-checked', 'true');
-    expect(leg.querySelector('[aria-hidden]')).not.toBeNull();
+    // No dot; selected = filled background + semibold, not colour alone.
+    expect(leg.querySelector('[aria-hidden]')).toBeNull();
+    expect(leg.children).toHaveLength(0);
+    expect(leg).toHaveClass('bg-primary', 'text-label-md');
+    const head = screen.getByRole('radio', { name: 'Head (2)' });
+    expect(head).toHaveAttribute('aria-checked', 'false');
+    expect(head).toHaveClass('bg-surface', 'text-body-sm');
+    expect(head).not.toHaveClass('bg-primary');
     await userEvent.click(screen.getByRole('radio', { name: 'Head (2)' }));
     expect(onChange).toHaveBeenCalledWith('head');
   });

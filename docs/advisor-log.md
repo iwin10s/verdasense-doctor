@@ -3,6 +3,112 @@
 One entry per advisor round (CLAUDE.md "Advisor loop"): date, step, verdict,
 findings, lint / type / test counts, and what changed.
 
+## RUN STOPPED, 21 Nov 2026: owner decision needed (stage 3, batch 5)
+
+**Reason (hard stop: "a decision only I can make"):** the progress batch includes
+`WoundSizeChart`, which architecture §4.2 / §1 specify as a **Recharts** line
+chart. Recharts is not on tonight's pre-approved list (lucide-react,
+@testing-library/user-event), and adding a dependency is an ask-first item.
+The advisor returned **ASK_OWNER** on batch 5. I didn't add Recharts, didn't
+hand-draw a chart (that would break the architecture's "no second chart
+library" rule) and didn't start batches 6–7.
+
+**Your choice:** (a) approve `recharts` (say a version; I'd pin the exact
+current release), (b) choose another way to draw the chart (an architecture
+change), or (c) put `WoundSizeChart` off until stage 4.
+
+### Overnight run summary
+
+**Stages done:** stage 1 (setup) and stage 2 (measurement + formatter port)
+are complete and approved. Stage 3 is partly done: batches 1–4 are approved
+and committed. Batch 5 (StatTile) is **staged, not committed**. It had no
+code findings; the one test-date nit was fixed after the review, but it was
+never re-reviewed and was held back by the ASK_OWNER.
+
+**Commits (local only, nothing pushed):**
+
+| Hash | Message |
+|---|---|
+| 24ca0fe | chore: add project safeguards |
+| 4a6bc07 | chore: set up Next.js, Tailwind tokens, lint and tests |
+| a86d92b | feat: port measurement rules and formatters |
+| a372701 | feat: add foundation components and dev gallery |
+| f71a5a4 | feat: add TextField and AuthLayout |
+| 7614e9b | feat: add app shell and patient list components |
+| ea425d0 | feat: add check record and image components |
+
+**Counts (working tree, with batch 5 staged):** lint 0 errors / 0 warnings ·
+typecheck clean · unit tests 334/334 in 30 files · e2e not run (sandbox, see
+open questions 2–3).
+
+**§13 fixtures (tests/scenarios.test.ts, all pass; actual = expected, cell for cell):**
+
+| Scenario | Latest area | Delta (since) | Trend | Change since | Result |
+|---|---|---|---|---|---|
+| S1 | 16.8 cm² | −1.6 cm² (13 Nov) | Getting smaller | 16 Oct: ↓ 33.3% smaller | match |
+| S2 | 11.2 cm² | +1.1 cm² (13 Nov) | Getting larger | 30 Oct: ↑ 24.4% larger | match |
+| S3a | 14.2 cm² | −0.2 cm² (13 Nov) | No clear change | 30 Oct: ↓ 3.4% smaller | match |
+| S3b | 14.9 cm² | +1.9 cm² (8 Nov) | No clear change | 21 Oct: ↑ 1.4% larger | match |
+| S4 | 4.2 cm² | — | Not enough checks yet | — | match |
+| S5 | 6.0 cm² | −0.4 cm² (13 Nov) | Not enough checks yet | — | match |
+| S6 | 25.5 cm² | −1.5 cm² (13 Nov) | Getting smaller | 30 Oct: ↓ 15.0% smaller | match |
+| S7 | approx. 11,440 px² | — | Not enough checks yet | — | match |
+| S8 | approx. 13.0 cm² | — | Not enough checks yet | — | match |
+
+**Components built vs planned (architecture §4.1–4.3 shared components):**
+
+- Built and committed (33): Button, Card, StatusChip, Avatar, Skeleton
+  (incl. chart shape), InfoBanner, StateView, SectionHeader, TextField,
+  AuthLayout · AppShell, Sidebar, TopBar, PageHeader, SearchField, DataTable
+  (incl. group rows), Pagination, Toast + ToastProvider, MetricValue,
+  AreaTrendBadge, ReviewChip · Breadcrumbs, Tabs (underline + segmented),
+  ChipGroup, ListRow, SidePanel, WoundThumbnail, AreaDeltaChip,
+  TissueCompositionBar, TissueLegend, CheckListRow, WoundImageFrame,
+  ImageViewer. Each has a gallery entry (app/dev/gallery) and tests.
+- Staged, not committed (1): StatTile (+ StatStrip).
+- Not built (4):
+  - **WoundSizeChart:** blocked on Recharts (above).
+  - **Dialog, DoctorNoteCard, AiRecommendationCard (batch 6):** not started
+    because the run stopped. Stitch "Notes Tab" was read for their look.
+  - **Batch 7 (appointments):** needs no new shared component. Segmented
+    Tabs, DataTable group rows, SidePanel and ListRow are already built.
+- Feature components (§4.4: PatientHeaderCard, TissueHistoryList,
+  TissueMapTimeline, NoteComposer, MeetLinkCard, CalendarSyncError) belong to
+  stage 4 and weren't in scope.
+
+**Open questions for you:**
+1. Recharts for WoundSizeChart: options (a), (b) or (c) above.
+2. Playwright browsers can't download: cdn.playwright.dev redirects to
+   storage.googleapis.com, which isn't in the sandbox network allow-list. Allow
+   that host, or run `! npx playwright install chromium webkit`.
+3. Local port binding is blocked, so `next build`, `next dev` and the
+   Playwright web server fail. **Needed before stage 4** (screens, the 1280px
+   fidelity screenshots and the 1024px checks). Options:
+   `sandbox.network.allowLocalBinding: true`, a `/sandbox exclude` pattern, or
+   run `! npm run build` yourself.
+4. Delete the leftover probe file: `! rm ~/verdasense-doctor/.env.example`
+   (the sandbox blocks me).
+5. AuthLayout's brand illustration and the logo can't be fetched from Stitch
+   (googleusercontent URLs). Please supply the asset files or choose a
+   placeholder.
+6. `npm ci` on Vercel or another machine may hit the ESLint 10 peer override
+   (Next's ESLint plugins declare eslint ≤ 9).
+7. fsevents' optional install script is unapproved (not needed).
+8. The Flutter test harness can't rerun inside the sandbox. The §13 values
+   are the ones recorded on 20 Nov.
+9. Design-doc follow-ups (no `~/VerdaSense/.git` writes tonight):
+   - fonts are self-hosted (`next/font/local`), no network fetch
+   - "Booked" belongs in the §7 banned list
+   - Tailwind v4 `@theme` in app/globals.css replaces `tailwind.config.ts`
+     (§2.5)
+   - §4.2 MetricValue says "≈", but the build uses "approx." as in §13 and the
+     app
+   - new `aspect-frame` (16/10) token
+10. The end of stage 3 is a stage gate. After batches 5–6 are approved, I'll
+    stop for you before stage 4 (screens on sample data).
+
+---
+
 ## 2026-11-21 · Safeguards (before stage 1)
 
 Not an advisor round: owner-specified setup, verified by hand.
@@ -187,3 +293,68 @@ available (tests). Now 329 tests.
 ## 2026-11-21 · Stage 3 batch 4 · round 2 · APPROVE
 
 Counts: lint 0/0 · typecheck clean · tests 329/329 (29 files). Findings: none.
+
+## 2026-11-21 · Stage 3 batch 5 (progress) · round 1 · ASK_OWNER
+
+Counts: lint 0/0 · typecheck clean · tests 334/334 (30 files).
+Stitch: Patient Detail - Progress Tab fetched read-only today.
+
+Findings:
+1. ASK_OWNER: WoundSizeChart needs Recharts (not pre-approved). See the run
+   summary at the top.
+2. The StatTile test caption "Change since 16 Sep" was typed with an ASCII
+   space. Fixed: it's built with changeSinceLabel and the test asserts the
+   U+00A0.
+3. Leftover `.env.example` (known; owner to delete).
+
+Changed: finding 2 only. Batch 5 is left staged, not committed (no APPROVE).
+
+## 2026-11-21 · Owner request: dev gallery access · rounds 1 FIX, 2 APPROVE
+
+Owner: /dev showed nothing in `npm run dev`. Gallery is /dev/gallery; the only
+guard was NODE_ENV=production → 404 (no DATA_SOURCE or env flag).
+Changed: /dev redirects to the gallery (dev), dev-only home-page link, shared
+devToolsEnabled() guard, tests (dev link/redirect, production 404).
+Round 1 finding: tsconfig.json had been rewritten by the owner's `next dev`
+(Next 16) and wasn't in my summary. Kept the two required values (jsx
+react-jsx, .next/dev/types include), restored compact formatting.
+Counts: lint 0/0 · typecheck clean · tests 338/338 (31 files).
+Not checked in a browser (sandbox can't bind a local port).
+Committed separately from the staged batch 5.
+
+## 2026-11-21 · Owner request: auth illustration + ChipGroup · round 1 · FIX
+
+Round 1 (auth illustration only): the form could sit on the artwork at md
+widths narrower than the full card; the log entry for the dev-gallery
+round was unstaged and unmentioned; §11 row needed owner OK. Superseded by
+the owner's fuller request the same morning:
+- ChipGroup: no dot; selected = filled primary + semibold, aria-checked
+  (plan §3 decision 30, §11 row).
+- AuthLayout: owner chose "keep the built layout, tidied": WebP
+  (1.3 MB PNG → 36 KB WebP via Next's bundled sharp, PNG kept), preload
+  (Next 16 name for priority), illustration from lg (1024px) only, narrow
+  one-column card on the tint below; four states (sign-in, error, reset,
+  link sent) in the gallery and a dev preview page /dev/auth?state=…
+  (plan §3 decision 31, §11 row, §4.3 wording). Design docs edited, not
+  committed (no ~/VerdaSense/.git writes from the sandbox).
+- Found while testing: lib/cn (tailwind-merge) dropped our type tokens next
+  to colour tokens (`text-body-sm text-secondary` → `text-secondary`) since
+  batch 1. Fixed by registering type, spacing and radius tokens; cn tests.
+Counts: lint 0/0 · typecheck clean · tests 360/360 (33 files).
+Round 2 addendum: browser check in the owner's `npm run dev` caught
+/dev/auth crashing ("AUTH_STATES.find is not a function": a server page
+imported a constant from a 'use client' module, which is only a client
+reference on the server). Fixed with a plain module app/dev/authStates.ts.
+jsdom unit tests can't catch this (no server/client module boundary); only a
+real `next dev` / build does, so screens need the browser check too.
+Browser: 1280 and 1024 card 896×540, form on the white side, no overflow;
+900px plain card on the tint; all four states 200, no console errors.
+
+## 2026-11-21 · Owner request: auth illustration + ChipGroup · round 2 · APPROVE
+
+Counts: lint 0/0 · typecheck clean · tests 360/360 (33 files).
+Non-blocking (dev gallery only): at a 1024px viewport the gallery's
+wrappers narrow the auth card to ~870px, so its form column starts in the
+artwork's fade zone. The real route and /dev/auth reach 896px. Follow-up.
+Design-doc edits (plan §3 30–31, §11, §4.1, §4.3) are uncommitted in
+~/VerdaSense (sandbox blocks its .git); owner to commit.

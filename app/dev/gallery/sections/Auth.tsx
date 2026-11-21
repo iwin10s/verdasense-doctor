@@ -1,10 +1,12 @@
 'use client';
 
-import { Lock, Mail, MailCheck } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 
+import { AuthSample } from '@/app/dev/AuthSamples';
+import { AUTH_STATES } from '@/app/dev/authStates';
 import { GalleryBlock, GalleryGroup } from '@/app/dev/gallery/GalleryBlock';
-import { AuthLayout, Button, StateView, TextField } from '@/components';
+import { TextField } from '@/components';
 
 export function AuthSection() {
   const [note, setNote] = useState('Continue daily foam dressing changes.');
@@ -48,39 +50,15 @@ export function AuthSection() {
         </div>
       </GalleryBlock>
       <GalleryBlock name="AuthLayout">
-        <div className="w-full overflow-hidden rounded-lg border border-border">
-          <AuthLayout>
-            <form
-              className="flex flex-col gap-md"
-              aria-label="Sign in"
-              onSubmit={(e) => e.preventDefault()}
-            >
-              <TextField label="Email address" kind="email" icon={Mail} />
-              <TextField label="Password" kind="password" icon={Lock} />
-              <Button type="submit" fullWidth>
-                Sign in
-              </Button>
-            </form>
-          </AuthLayout>
-        </div>
-        <div className="w-full overflow-hidden rounded-lg border border-border">
-          <AuthLayout title="Reset password" description="We'll email you a reset link.">
-            <div className="flex flex-col gap-md">
-              <TextField label="Email address" kind="email" icon={Mail} />
-              <Button fullWidth>Send link</Button>
-            </div>
-          </AuthLayout>
-        </div>
-        <div className="w-full overflow-hidden rounded-lg border border-border">
-          <AuthLayout>
-            <StateView
-              kind="success"
-              icon={MailCheck}
-              title="Check your email"
-              message="We sent a reset link to doctor.a@example.test."
-            />
-          </AuthLayout>
-        </div>
+        {AUTH_STATES.map((state) => (
+          <div
+            key={state}
+            className="flex w-full flex-col items-center gap-sm rounded-lg bg-canvas p-lg"
+          >
+            <p className="text-label-sm text-secondary uppercase">{state}</p>
+            <AuthSample state={state} />
+          </div>
+        ))}
       </GalleryBlock>
     </GalleryGroup>
   );
