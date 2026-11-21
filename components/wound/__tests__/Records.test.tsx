@@ -93,6 +93,21 @@ describe('TissueLegend', () => {
 });
 
 describe('CheckListRow', () => {
+  it('thumbnail: loading while its image is on the way, missing only when there is none', () => {
+    const row = (props: { thumbnailLoading?: boolean }) => (
+      <CheckListRow
+        date="14 Oct 2026"
+        area="18.4 cm²"
+        thumbnailSrc={null}
+        review={{ status: 'awaitingReview', doctorName: null }}
+        {...props}
+      />
+    );
+    const { rerender } = render(row({ thumbnailLoading: true }));
+    expect(screen.getByTestId('thumb-loading')).toBeInTheDocument();
+    rerender(row({}));
+    expect(screen.queryByTestId('thumb-loading')).toBeNull();
+  });
   it('shows the check and selects on click', async () => {
     const onSelect = vi.fn();
     render(
@@ -148,12 +163,12 @@ function FrameHarness({ images }: { images: Partial<Record<ImageView, string | n
 }
 
 describe('WoundImageFrame', () => {
-  it('offers only the views that have an image and switches between them', async () => {
+  it('views without an image are shown disabled; the others switch', async () => {
     render(<FrameHarness images={{ photo: IMG, outline: IMG, tissueMap: null }} />);
     expect(
       screen.getByRole('img', { name: 'Check photo, 14 Oct 2026 (Photo)' }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: 'Tissue map' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Tissue map' })).toBeDisabled();
     await userEvent.click(screen.getByRole('radio', { name: 'Outline' }));
     expect(screen.getByRole('radio', { name: 'Outline' })).toHaveAttribute('aria-checked', 'true');
     expect(
@@ -161,11 +176,14 @@ describe('WoundImageFrame', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom image' })).toBeInTheDocument();
   });
-  it('photo only: no view chips; missing photo: a labelled placeholder and no zoom', () => {
+  it('photo only: Outline and Tissue map disabled; missing photo: a labelled placeholder, no chips, no zoom', () => {
     const { rerender } = render(<FrameHarness images={{ photo: IMG }} />);
-    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Photo' })).toBeEnabled();
+    expect(screen.getByRole('radio', { name: 'Outline' })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'Tissue map' })).toBeDisabled();
     rerender(<FrameHarness images={{}} />);
     expect(screen.getByText('Photo unavailable')).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Zoom image' })).toBeNull();
   });
   it('error: a failed image shows a labelled placeholder and no zoom', () => {

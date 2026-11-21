@@ -31,4 +31,5 @@ export function parseNoteRow(row: unknown): DoctorNote {
 
 export interface NotesRepository {
   listForClinic(): Promise<DoctorNote[]>;
+  listForPatient(patientId: string): Promise<DoctorNote[]>;
 }

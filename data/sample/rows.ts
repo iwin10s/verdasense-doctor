@@ -153,6 +153,7 @@ export const SAMPLE_USERS: UserRow[] = [
     date_of_birth: '1981-03-14',
     clinic_location: 'Demo Clinic, Kuala Lumpur',
     profile_image_url: null,
+    created_at: '2026-09-01T02:00:00Z',
   },
   {
     user_id: 'p-daniel',
@@ -162,6 +163,7 @@ export const SAMPLE_USERS: UserRow[] = [
     date_of_birth: '1975-07-02',
     clinic_location: 'Demo Clinic, Kuala Lumpur',
     profile_image_url: null,
+    created_at: '2026-09-20T02:00:00Z',
   },
   {
     user_id: 'p-priya',
@@ -171,6 +173,7 @@ export const SAMPLE_USERS: UserRow[] = [
     date_of_birth: '1990-11-23',
     clinic_location: 'Demo Clinic, Kuala Lumpur',
     profile_image_url: null,
+    created_at: '2026-10-02T02:00:00Z',
   },
   {
     user_id: 'p-grace',
@@ -180,6 +183,7 @@ export const SAMPLE_USERS: UserRow[] = [
     date_of_birth: '1968-01-30',
     clinic_location: 'Demo Clinic, Kuala Lumpur',
     profile_image_url: null,
+    created_at: '2026-09-10T02:00:00Z',
   },
   {
     user_id: 'p-lim',
@@ -189,6 +193,7 @@ export const SAMPLE_USERS: UserRow[] = [
     date_of_birth: '2001-05-09',
     clinic_location: 'Demo Clinic, Kuala Lumpur',
     profile_image_url: null,
+    created_at: '2026-11-01T02:00:00Z',
   },
   {
     user_id: 'p-farid',
@@ -198,6 +203,7 @@ export const SAMPLE_USERS: UserRow[] = [
     date_of_birth: '1959-09-17',
     clinic_location: 'Demo Clinic, Kuala Lumpur',
     profile_image_url: null,
+    created_at: '2026-08-25T02:00:00Z',
   },
   {
     user_id: 'p-kumar',
@@ -207,6 +213,7 @@ export const SAMPLE_USERS: UserRow[] = [
     date_of_birth: '1972-12-04',
     clinic_location: 'Demo Clinic, Kuala Lumpur',
     profile_image_url: null,
+    created_at: '2026-10-05T02:00:00Z',
   },
   {
     user_id: 'p-nadia',
@@ -216,6 +223,7 @@ export const SAMPLE_USERS: UserRow[] = [
     date_of_birth: '1986-08-21',
     clinic_location: 'Demo Clinic, Kuala Lumpur',
     profile_image_url: null,
+    created_at: '2026-09-28T02:00:00Z',
   },
   // A patient without checks yet, and one with missing profile fields (FR_PAT_03).
   {
@@ -252,6 +260,9 @@ export const SAMPLE_DOCTORS: DoctorRow[] = [
   { user_id: 'd-aria', display_name: 'Aria', specialty: 'Wound care', photo_url: null },
   { user_id: 'd-ben', display_name: 'Ben', specialty: null, photo_url: null },
 ];
+
+/** The clinic (`clinic_settings`): neutral demo values. */
+export const SAMPLE_CLINIC = { name: 'Demo Clinic', address: '1 Demo Street, Kuala Lumpur' };
 
 /** The sample signed-in doctor (architecture §2.2). */
 export const SAMPLE_SIGNED_IN = 'd-aria';

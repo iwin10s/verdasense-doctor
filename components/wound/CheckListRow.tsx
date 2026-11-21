@@ -16,6 +16,8 @@ export interface CheckListRowProps {
   time?: string | null;
   area: string;
   thumbnailSrc: string | null;
+  /** The thumbnail's image is still loading (not missing). */
+  thumbnailLoading?: boolean;
   review: Pick<ReviewChipProps, 'status' | 'doctorName'>;
   delta?: ReactNode;
   tissueSummary?: string | null;
@@ -29,6 +31,7 @@ export function CheckListRow({
   time,
   area,
   thumbnailSrc,
+  thumbnailLoading = false,
   review,
   delta,
   tissueSummary,
@@ -40,6 +43,7 @@ export function CheckListRow({
     <>
       <WoundThumbnail
         src={thumbnailSrc}
+        loading={thumbnailLoading}
         alt={`Check photo, ${date}`}
         size={compact ? 'sm' : 'md'}
       />

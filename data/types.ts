@@ -13,6 +13,7 @@ export interface Patient {
   dateOfBirth: Date | null;
   clinicLocation: string | null;
   photoUrl: string | null;
+  joinedAt: Date | null;
 }
 
 export interface TissueShares {

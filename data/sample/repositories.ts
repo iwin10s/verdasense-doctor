@@ -3,10 +3,13 @@
  * that go through the same Zod parsers (architecture §2.2). Dev only.
  */
 import { parseWoundRow } from '@/data/checks';
+import { parseClinicRow } from '@/data/clinic';
 import { parseNoteRow } from '@/data/notes';
 import { parsePatientRow } from '@/data/patients';
 import { currentScenario, emitLiveEvent, onLiveEvent } from '@/data/sample/controller';
+import { sampleImages } from '@/data/sample/images';
 import {
+  SAMPLE_CLINIC,
   SAMPLE_DOCTORS,
   SAMPLE_SIGNED_IN,
   SAMPLE_USERS,
@@ -45,35 +48,64 @@ const sharedStore = () => (shared ??= createSampleStore());
 
 export function sampleRepositories(store: SampleStore = sharedStore()): Repositories {
   const doctorIds = new Set(SAMPLE_DOCTORS.map((d) => d.user_id));
+  const patients = () => SAMPLE_USERS.filter((u) => !doctorIds.has(u.user_id)).map(parsePatientRow);
+  const findPatient = (id: string) => {
+    const p = patients().find((x) => x.id === id);
+    if (!p) throw new DataError('NotFound');
+    return p;
+  };
   return {
     patients: {
-      list: () =>
+      list: () => respond(patients, []),
+      get: async (id) => {
+        const p = await respond(() => findPatient(id), null);
+        if (!p) throw new DataError('NotFound');
+        return p;
+      },
+    },
+    checks: {
+      listForClinic: () => respond(() => store.wounds.map(parseWoundRow), []),
+      listForPatient: (id) =>
+        respond(() => store.wounds.filter((w) => w.user_id === id).map(parseWoundRow), []),
+    },
+    notes: {
+      listForClinic: () => respond(() => sampleNotes(store.now).map(parseNoteRow), []),
+      listForPatient: (id) =>
         respond(
-          () => SAMPLE_USERS.filter((u) => !doctorIds.has(u.user_id)).map(parsePatientRow),
+          () =>
+            sampleNotes(store.now)
+              .filter((n) => n.patient_id === id)
+              .map(parseNoteRow),
           [],
         ),
     },
-    checks: { listForClinic: () => respond(() => store.wounds.map(parseWoundRow), []) },
-    notes: { listForClinic: () => respond(() => sampleNotes(store.now).map(parseNoteRow), []) },
     session: {
       currentDoctor: async () =>
         parseDoctorRow(SAMPLE_DOCTORS.find((d) => d.user_id === SAMPLE_SIGNED_IN)),
       signOut: async () => {},
     },
+    doctors: { list: async () => SAMPLE_DOCTORS.map(parseDoctorRow) },
+    clinic: { get: async () => parseClinicRow(SAMPLE_CLINIC) },
+    storage: { imagesFor: async (check) => sampleImages(check) },
     live: { subscribe: onLiveEvent },
   };
 }
 
 /** "Fire live event": a new check from a sample patient, through the live path. */
-export function fireSampleCheck(store: SampleStore = sharedStore(), at: Date = new Date()): void {
+export interface SampleLiveCheck {
+  patient?: string;
+  site?: string;
+  maskCm2?: number;
+}
+
+/** Adds a live check (default: Lim Mei Ying, Head, 4.0 cm²) and announces it. */
+export function fireSampleCheck(
+  store: SampleStore = sharedStore(),
+  at: Date = new Date(),
+  { patient = 'p-lim', site = 'Head', maskCm2 = 4.0 }: SampleLiveCheck = {},
+): void {
   store.liveCount += 1;
-  const row = woundRow(
-    `live-${store.liveCount}`,
-    'p-lim',
-    'Head',
-    { daysAgo: 0, maskCm2: 4.0 },
-    at,
-  );
+  const row = woundRow(`live-${store.liveCount}`, patient, site, { daysAgo: 0, maskCm2 }, at);
   store.wounds.push(row);
   emitLiveEvent({ kind: 'check-added', check: parseWoundRow(row) });
 }

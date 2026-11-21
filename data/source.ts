@@ -5,10 +5,12 @@
  * imported behind that switch, so they're dropped from other builds.
  */
 import type { ChecksRepository } from '@/data/checks';
+import type { ClinicRepository } from '@/data/clinic';
 import type { NotesRepository } from '@/data/notes';
 import type { PatientsRepository } from '@/data/patients';
 import type { LiveFeed } from '@/data/realtime';
-import type { SessionRepository } from '@/data/session';
+import type { DoctorsRepository, SessionRepository } from '@/data/session';
+import type { StorageRepository } from '@/data/storage';
 import { DataError } from '@/data/types';
 
 export interface Repositories {
@@ -16,6 +18,9 @@ export interface Repositories {
   checks: ChecksRepository;
   notes: NotesRepository;
   session: SessionRepository;
+  doctors: DoctorsRepository;
+  clinic: ClinicRepository;
+  storage: StorageRepository;
   live: LiveFeed;
 }
 
@@ -40,9 +45,12 @@ function supabasePending(): Repositories {
     );
   };
   return {
-    patients: { list: fail },
-    checks: { listForClinic: fail },
-    notes: { listForClinic: fail },
+    patients: { list: fail, get: fail },
+    checks: { listForClinic: fail, listForPatient: fail },
+    notes: { listForClinic: fail, listForPatient: fail },
+    doctors: { list: fail },
+    clinic: { get: fail },
+    storage: { imagesFor: fail },
     session: { currentDoctor: fail, signOut: fail },
     live: { subscribe: () => () => {} },
   };

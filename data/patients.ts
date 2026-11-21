@@ -14,6 +14,7 @@ export const userRowSchema = z.object({
   date_of_birth: z.string().nullish(),
   clinic_location: z.string().nullish(),
   profile_image_url: z.string().nullish(),
+  created_at: z.string().nullish(),
 });
 export type UserRow = z.input<typeof userRowSchema>;
 
@@ -34,10 +35,13 @@ export function parsePatientRow(row: unknown): Patient {
     dateOfBirth: date(r.date_of_birth),
     clinicLocation: text(r.clinic_location),
     photoUrl: text(r.profile_image_url),
+    joinedAt: date(r.created_at),
   };
 }
 
 export interface PatientsRepository {
   /** Every patient in the clinic; accounts in `doctors` are never listed. */
   list(): Promise<Patient[]>;
+  /** One patient; DataError('NotFound') when missing or a doctor. */
+  get(id: string): Promise<Patient>;
 }

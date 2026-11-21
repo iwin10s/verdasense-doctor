@@ -26,3 +26,8 @@ export interface SessionRepository {
   currentDoctor(): Promise<Doctor>;
   signOut(): Promise<void>;
 }
+
+export interface DoctorsRepository {
+  /** Every doctor in the clinic (note authors and editors). */
+  list(): Promise<Doctor[]>;
+}

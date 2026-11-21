@@ -5,7 +5,7 @@
  * 16:10 frame, with view chips (Photo / Outline / Tissue map) over its top-left
  * corner and a zoom button bottom-right. Each view is an image URL (the photo,
  * or the photo with the AI outline / tissue map drawn on it); a view without an
- * image is not offered. States: loading, missing, error (the image failed to
+ * image is shown disabled (no AI outline, or no tissue result). States: loading, missing, error (the image failed to
  * load, e.g. an expired signed URL). The chosen view is the caller's.
  */
 import { ImageOff, ZoomIn } from 'lucide-react';
@@ -95,32 +95,38 @@ export function WoundImageFrame({
           onError={() => setFailedSrc(src)}
         />
       )}
-      {available.length > 1 && (
+      {images.photo && (
         <div
           role="radiogroup"
           aria-label="Image view"
           className="absolute top-md left-md flex items-center gap-xs rounded-lg border border-border bg-surface p-xs"
         >
-          {available.map((v, i) => (
-            <button
-              key={v}
-              ref={(el) => {
-                refs.current[i] = el;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={v === view}
-              tabIndex={i === checkedIndex ? 0 : -1}
-              onClick={() => onViewChange(v)}
-              onKeyDown={(e) => onKeyDown(e, i)}
-              className={cn(
-                'min-h-touch rounded-md px-smd text-label-md focus-visible:outline-2 focus-visible:outline-primary',
-                v === view ? 'bg-primary text-on-primary' : 'text-secondary hover:text-heading',
-              )}
-            >
-              {IMAGE_VIEW_LABELS[v]}
-            </button>
-          ))}
+          {ORDER.map((v) => {
+            // Views without an image stay visible but disabled (Stitch "No Tissue Result").
+            const i = available.indexOf(v);
+            const enabled = i >= 0;
+            return (
+              <button
+                key={v}
+                ref={(el) => {
+                  if (enabled) refs.current[i] = el;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={v === view}
+                disabled={!enabled}
+                tabIndex={enabled && i === checkedIndex ? 0 : -1}
+                onClick={() => onViewChange(v)}
+                onKeyDown={enabled ? (e) => onKeyDown(e, i) : undefined}
+                className={cn(
+                  'min-h-touch rounded-md px-smd text-label-md focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:text-disabled',
+                  v === view ? 'bg-primary text-on-primary' : 'text-secondary hover:text-heading',
+                )}
+              >
+                {IMAGE_VIEW_LABELS[v]}
+              </button>
+            );
+          })}
         </div>
       )}
       {onZoom && src && !failed && !loading && (

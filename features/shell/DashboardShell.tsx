@@ -49,7 +49,15 @@ function ShellFrame({ children }: { children: ReactNode }) {
           }}
         />
       }
-      topBar={<TopBar title={section?.label ?? shellCopy.product} />}
+      topBar={
+        <TopBar
+          title={
+            /^\/patients\/[^/]+/.test(pathname)
+              ? shellCopy.patientDetail
+              : (section?.label ?? shellCopy.product)
+          }
+        />
+      }
     >
       {children}
     </AppShell>

@@ -1,0 +1,251 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { ToastProvider } from '@/components';
+import { createSampleStore, fireSampleCheck, sampleRepositories } from '@/data/sample/repositories';
+import { PatientDetailScreen } from '@/features/patient-detail/components/PatientDetailScreen';
+import { NOW } from '@/tests/fixtures/scenarios';
+
+// The URL is the state: replace() writes it and re-renders readers, like Next.
+const nav = vi.hoisted(() => {
+  const listeners = new Set<() => void>();
+  const state = { search: '' };
+  const router = {
+    push: vi.fn(),
+    replace: vi.fn((url: string) => {
+      state.search = url.includes('?') ? url.slice(url.indexOf('?') + 1) : '';
+      listeners.forEach((l) => l());
+    }),
+  };
+  const subscribe = (l: () => void) => {
+    listeners.add(l);
+    return () => listeners.delete(l);
+  };
+  return { router, state, subscribe };
+});
+vi.mock('next/navigation', async () => {
+  const { useMemo, useSyncExternalStore } = await import('react');
+  return {
+    useRouter: () => nav.router,
+    usePathname: () => '/patients/p',
+    useSearchParams: () => {
+      const search = useSyncExternalStore(nav.subscribe, () => nav.state.search);
+      return useMemo(() => new URLSearchParams(search), [search]);
+    },
+  };
+});
+
+const store = vi.hoisted(() => ({
+  current: null as ReturnType<typeof createSampleStore> | null,
+  /** While set, image URLs wait for it (a slow storage). */
+  imageGate: null as Promise<void> | null,
+}));
+vi.mock('@/data/source', () => ({
+  repositories: async () => {
+    const repos = sampleRepositories(store.current!);
+    const imagesFor = repos.storage.imagesFor;
+    return {
+      ...repos,
+      storage: {
+        imagesFor: async (check: Parameters<typeof imagesFor>[0]) => {
+          await store.imageGate;
+          return imagesFor(check);
+        },
+      },
+    };
+  },
+}));
+
+function renderScreen(patientId: string, { search = '', scenario = 'normal' } = {}) {
+  nav.state.search = search;
+  window.history.replaceState(null, '', scenario === 'normal' ? '/' : `/?sample=${scenario}`);
+  store.current = createSampleStore(NOW);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <ToastProvider>
+        <PatientDetailScreen patientId={patientId} />
+      </ToastProvider>
+    </QueryClientProvider>,
+  );
+}
+/** Text with every run of whitespace (U+00A0 included) as one space. */
+const textOf = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ');
+const checksList = () => screen.getByRole('region', { name: 'Checks' });
+const rows = () => within(checksList()).getAllByRole('button');
+const selectedRow = () => within(checksList()).getByRole('button', { current: true });
+
+afterEach(() => {
+  store.imageGate = null;
+  vi.clearAllMocks();
+  window.history.replaceState(null, '', '/');
+});
+
+describe('Patient detail · Checks tab', () => {
+  it('header, site chips, tabs (§11 "Checks"), checks newest first with the newest selected', async () => {
+    renderScreen('p-aisyah');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Aisyah Rahman' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: /breadcrumb/i })).toHaveTextContent(
+      'PatientsAisyah Rahman',
+    );
+    expect(screen.getByRole('radio', { name: 'Left leg (6 checks)' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Unnamed wound (2 checks)' })).not.toBeChecked();
+    expect(screen.getByRole('tab', { name: 'Checks' })).toHaveAttribute('aria-selected', 'true');
+    expect(rows()).toHaveLength(6);
+    expect(textOf(selectedRow())).toContain('16.8 cm²');
+    expect(textOf(selectedRow())).toContain('Note added · Dr. Aria');
+    expect(document.body.textContent).not.toMatch(
+      /Records|Default Wound|MRN|Patient ID|HealingVision/,
+    );
+  });
+  it('selected check: area, delta since the previous check, tissue with labels and the AI tag', async () => {
+    renderScreen('p-aisyah');
+    await screen.findByRole('heading', { level: 1 });
+    expect(textOf(screen.getByText('Wound area').parentElement)).toContain('16.8 cm²');
+    expect(screen.getByText(/since 12\sNov/)).toBeInTheDocument();
+    expect(screen.getByText('AI-generated')).toBeInTheDocument();
+    for (const t of ['Granulation', 'Slough', 'Necrotic'])
+      expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    expect(await screen.findByRole('radio', { name: 'Outline' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.getByRole('radio', { name: 'Tissue map' })).toBeEnabled();
+  });
+  it('selecting a check writes it to the URL; the oldest has no delta', async () => {
+    renderScreen('p-aisyah');
+    await screen.findByRole('heading', { level: 1 });
+    await userEvent.click(rows()[5]!);
+    expect(nav.router.replace).toHaveBeenLastCalledWith('/patients/p?site=Left+leg&check=S1-0', {
+      scroll: false,
+    });
+    expect(textOf(selectedRow())).toContain('25.2 cm²');
+    expect(screen.queryByText(/since/)).toBeNull();
+  });
+  it('switching site clears the check and shows that site', async () => {
+    renderScreen('p-aisyah', { search: 'check=S1-2' });
+    await screen.findByRole('heading', { level: 1 });
+    await userEvent.click(screen.getByRole('radio', { name: 'Unnamed wound (2 checks)' }));
+    expect(nav.router.replace).toHaveBeenLastCalledWith('/patients/p?site=Default+Wound', {
+      scroll: false,
+    });
+    expect(rows()).toHaveLength(2);
+  });
+  it('switching site: frame and thumbnails show loading (never "Photo unavailable") until the images arrive', async () => {
+    renderScreen('p-aisyah');
+    await screen.findByRole('radio', { name: 'Outline' }); // first site's images loaded
+    let open!: () => void;
+    store.imageGate = new Promise<void>((resolve) => (open = resolve));
+    await userEvent.click(screen.getByRole('radio', { name: 'Unnamed wound (2 checks)' }));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(screen.queryByText('Photo unavailable')).toBeNull();
+    expect(screen.getByTestId('frame-loading')).toBeInTheDocument();
+    expect(within(checksList()).getAllByTestId('thumb-loading')).toHaveLength(2);
+    act(() => open());
+    expect(await screen.findByRole('radio', { name: 'Outline' })).toBeInTheDocument();
+    expect(within(checksList()).queryAllByTestId('thumb-loading')).toHaveLength(0);
+    expect(screen.queryByText('Photo unavailable')).toBeNull();
+  });
+  it('S8 box-only check: approx. area, "Tissue unavailable", Outline and Tissue map disabled, message, no delta', async () => {
+    renderScreen('p-nadia');
+    await screen.findByRole('heading', { level: 1 });
+    expect(textOf(selectedRow())).toContain('approx. 13.0 cm²');
+    expect(textOf(selectedRow())).toContain('Tissue unavailable');
+    expect(await screen.findByRole('radio', { name: 'Photo' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.getByRole('radio', { name: 'Outline' })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'Tissue map' })).toBeDisabled();
+    expect(screen.getByText('Tissue breakdown unavailable for this check.')).toBeInTheDocument();
+    expect(screen.queryByText('AI-generated')).toBeNull();
+    expect(screen.queryByText(/since/)).toBeNull();
+  });
+  it('S7 no scale: px² area', async () => {
+    renderScreen('p-kumar');
+    await screen.findByRole('heading', { level: 1 });
+    expect(textOf(selectedRow())).toContain('approx. 11,440 px²');
+  });
+  it('patient profile panel: rows from data, missing ones hidden, neutral clinic', async () => {
+    renderScreen('p-aisyah');
+    await userEvent.click(await screen.findByRole('button', { name: 'Patient profile' }));
+    const panel = await screen.findByRole('dialog', { name: 'Patient profile' });
+    expect(textOf(panel)).toContain('Demo Clinic');
+    expect(textOf(panel)).toContain('2 (Left leg, Unnamed wound)');
+    expect(textOf(panel)).toContain('1 Sep 2026');
+    expect(panel.textContent).not.toMatch(/UMMC|Universiti/);
+  });
+  it('no checks: header and empty message, no tabs', async () => {
+    renderScreen('p-ben');
+    expect(await screen.findByText('No checks yet')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ben Carter' })).toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+  it('unknown patient: "Patient not found" with a way back', async () => {
+    renderScreen('p-nobody');
+    expect(await screen.findByText('Patient not found')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Back to patients' }));
+    expect(nav.router.push).toHaveBeenCalledWith('/patients');
+  });
+  it('error: message and Retry', async () => {
+    renderScreen('p-aisyah', { scenario: 'error' });
+    expect(await screen.findByText("Couldn't load this patient")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+  it('loading: busy skeleton', () => {
+    renderScreen('p-aisyah', { scenario: 'loading' });
+    expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+  });
+  it('live check: appears in place with a Toast; the selection stays; View selects the new check', async () => {
+    renderScreen('p-lim');
+    await screen.findByRole('heading', { level: 1, name: 'Lim Mei Ying' });
+    const before = rows().length;
+    const selectedText = selectedRow().textContent;
+    act(() => fireSampleCheck(store.current!, new Date(NOW.getTime() + 3600_000)));
+    await waitFor(() => expect(rows()).toHaveLength(before + 1));
+    expect(selectedRow().textContent).toBe(selectedText);
+    // Images stay in place while the new check's URLs load (no loading reset).
+    expect(screen.getByRole('img', { name: /\(Outline\)$/ })).toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+    expect(screen.getByText('New check from Lim Mei Ying · Head')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'View' }));
+    expect(nav.router.replace).toHaveBeenLastCalledWith('/patients/p?site=Head&check=live-1', {
+      scroll: false,
+    });
+    await waitFor(() => expect(textOf(selectedRow())).toContain('4.0 cm²'));
+  });
+  it('live check on another site: site, selected older check, detail and open profile panel all stay', async () => {
+    renderScreen('p-aisyah', { search: 'check=S1-2' });
+    await screen.findByRole('heading', { level: 1, name: 'Aisyah Rahman' });
+    const selected = textOf(selectedRow());
+    expect(selected).toContain('22.1 cm²');
+    await screen.findByRole('radio', { name: 'Outline' }); // images loaded
+    const detail = textOf(screen.getByText('Wound area').closest('section'));
+    await userEvent.click(screen.getByRole('button', { name: 'Patient profile' }));
+    expect(await screen.findByRole('dialog', { name: 'Patient profile' })).toBeInTheDocument();
+    act(() =>
+      fireSampleCheck(store.current!, new Date(NOW.getTime() + 3600_000), {
+        patient: 'p-aisyah',
+        site: 'Default Wound',
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: 'Unnamed wound (3 checks)' })).toBeInTheDocument(),
+    );
+    expect(screen.getByRole('radio', { name: 'Left leg (6 checks)' })).toBeChecked();
+    expect(textOf(selectedRow())).toBe(selected);
+    expect(textOf(screen.getByText('Wound area').closest('section'))).toBe(detail);
+    expect(screen.getByRole('dialog', { name: 'Patient profile' })).toBeInTheDocument();
+    expect(screen.getByText('New check from Aisyah Rahman · Unnamed wound')).toBeInTheDocument();
+  });
+  it('live check for another patient: ignored', async () => {
+    renderScreen('p-aisyah');
+    await screen.findByRole('heading', { level: 1 });
+    act(() => fireSampleCheck(store.current!, new Date(NOW.getTime() + 3600_000)));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText(/New check from/)).toBeNull();
+  });
+});

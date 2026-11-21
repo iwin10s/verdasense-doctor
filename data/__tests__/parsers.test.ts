@@ -61,7 +61,13 @@ describe('row parsers (Zod at the boundary, architecture §2.3)', () => {
       dateOfBirth: null,
       clinicLocation: null,
       photoUrl: null,
+      joinedAt: null,
     });
+  });
+  it('users: created_at becomes the join date', () => {
+    expect(parsePatientRow({ user_id: 'p', created_at: '2026-09-01T02:00:00Z' }).joinedAt).toEqual(
+      new Date('2026-09-01T02:00:00Z'),
+    );
   });
   it('doctor_notes and doctors', () => {
     expect(

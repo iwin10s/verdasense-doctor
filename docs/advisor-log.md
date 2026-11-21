@@ -574,3 +574,38 @@ patient's shift. Logo: public/logo.svg used when present (HAS_LOGO env,
 checked at dev/build start); gallery placeholder from tokens.
 Counts: lint 0/0 · typecheck clean · tests 530/530 (41 files). e2e not run
 (sandbox).
+
+## 2026-11-21 · Stage 4 · Patient detail Checks tab · round 1 FIX
+
+Built the Checks tab on sample data (all states; fidelity in
+docs/fidelity/patient-checks*.png + patient-checks.md, 23 differences).
+Findings: (1) a live check on another site could move the site and the
+selected check (onArrive pinned only when `check` was missing); (2) live
+tests didn't cover two sites, an older selected check or the open profile
+panel; (3) the images query key changed on a live check, so the frame and
+thumbnails went back to loading.
+Changes: onArrive pins `site` and `check` independently, and row select also
+writes `site`; images use `placeholderData: keepPreviousData`;
+fireSampleCheck takes optional patient/site/area; new test (Aisyah, older
+check selected via URL, new check on "Unnamed wound", panel open: site,
+row, detail, panel unchanged); the Lim test asserts the image frame stays.
+Each new assertion was checked to fail with its fix reverted.
+Counts: lint 0/0 · typecheck clean · tests 552/552 (43 files).
+
+## 2026-11-21 · Stage 4 · Patient detail Checks tab · round 2 FIX
+
+Round 1 fixes confirmed. New finding: keepPreviousData also applied on a site
+switch, so the new site's checks showed "Photo unavailable" (missing) while
+their images loaded. Change: per-check loading = no images yet and the query
+is pending / placeholder / fetching; CheckListRow gained `thumbnailLoading`
+(passed to WoundThumbnail). Tests: site switch with a gated (slow) storage
+asserts frame and thumbnails show loading, never "Photo unavailable", then
+the images arrive (fails with the old isPending-only logic); CheckListRow
+thumbnail loading vs missing.
+Counts: lint 0/0 · typecheck clean · tests 554/554 (43 files).
+
+## 2026-11-21 · Stage 4 · Patient detail Checks tab · round 3 APPROVE
+
+No findings. Committed as "feat: add patient detail Checks tab".
+Counts: lint 0/0 · typecheck clean · tests 554/554 (43 files) · sandbox
+webpack build + check-no-sample OK. e2e and Turbopack build: owner.

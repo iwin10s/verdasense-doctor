@@ -65,4 +65,5 @@ export function parseWoundRow(row: unknown): Check {
 export interface ChecksRepository {
   /** Every check of every patient in the clinic (roster, live updates). */
   listForClinic(): Promise<Check[]>;
+  listForPatient(patientId: string): Promise<Check[]>;
 }
