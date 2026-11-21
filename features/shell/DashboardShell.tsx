@@ -50,7 +50,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
             guardedLeave(async () => {
               clearAllDrafts(); // no note draft outlives the session (decision 37)
               await (await repositories()).session.signOut();
-              router.push('/');
+              router.push('/sign-in'); // FR_DAU_05
             })
           }
         />

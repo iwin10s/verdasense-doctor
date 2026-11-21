@@ -275,6 +275,13 @@ export const SAMPLE_CLINIC = { name: 'Demo Clinic', address: '1 Demo Street, Kua
 /** The sample signed-in doctor (architecture §2.2). */
 export const SAMPLE_SIGNED_IN = 'd-aria';
 
+/**
+ * The sample doctors' sign-in password (dev only; a test value, never a real
+ * credential). Their emails are the doctors' users rows (aria@example.test,
+ * ben.doctor@example.test).
+ */
+export const SAMPLE_PASSWORD = 'sample-password';
+
 const tissueStep = (spec: CheckSpec) => Math.min(spec.checksAfter ?? 0, 5);
 
 export function woundRow(

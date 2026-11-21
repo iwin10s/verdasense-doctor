@@ -30,7 +30,7 @@ describe('DashboardShell · Sign out', () => {
     window.sessionStorage.setItem('unrelated', 'kept');
     render(<DashboardShell>content</DashboardShell>);
     await userEvent.click(screen.getByRole('button', { name: /Sign out/ }));
-    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/sign-in'));
     expect(readDraft('S1-4')).toBeNull();
     expect(readDraft('S2-3')).toBeNull();
     expect(window.sessionStorage.getItem('unrelated')).toBe('kept');
@@ -45,7 +45,7 @@ describe('DashboardShell · Sign out', () => {
     expect(readDraft('S1-4')).toBe('draft');
     expect(nav.router.push).not.toHaveBeenCalled();
     asked[0]!();
-    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/sign-in'));
     expect(readDraft('S1-4')).toBeNull();
   });
 });

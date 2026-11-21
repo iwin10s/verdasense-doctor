@@ -53,7 +53,14 @@ export interface Doctor {
 export type LiveEvent = { kind: 'check-added'; check: Check };
 
 /** What happened, for copy in the feature (architecture §6). */
-export type DataErrorKind = 'NotSignedIn' | 'NotAllowed' | 'NotFound' | 'Network' | 'Unexpected';
+export type DataErrorKind =
+  | 'NotSignedIn'
+  | 'NotAllowed'
+  | 'NotFound'
+  | 'Network'
+  | 'Unexpected'
+  /** Sign-in: wrong password or unknown email (never says which, FR_DAU_03). */
+  | 'InvalidCredentials';
 
 export class DataError extends Error {
   constructor(

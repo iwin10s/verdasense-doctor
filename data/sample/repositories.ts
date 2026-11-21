@@ -12,6 +12,7 @@ import { sampleImages } from '@/data/sample/images';
 import {
   SAMPLE_CLINIC,
   SAMPLE_DOCTORS,
+  SAMPLE_PASSWORD,
   SAMPLE_RECOMMENDATIONS,
   SAMPLE_SIGNED_IN,
   SAMPLE_USERS,
@@ -39,11 +40,19 @@ export interface SampleStore {
   wounds: ReturnType<typeof sampleWounds>;
   /** Mutable: saving a note writes here (one note per check). */
   notes: NoteRow[];
+  /** The signed-in sample doctor (a fake session, architecture §2.2). */
+  signedIn: string;
   liveCount: number;
 }
 
 export function createSampleStore(now: Date = new Date()): SampleStore {
-  return { now, wounds: sampleWounds(now), notes: sampleNotes(now), liveCount: 0 };
+  return {
+    now,
+    wounds: sampleWounds(now),
+    notes: sampleNotes(now),
+    signedIn: SAMPLE_SIGNED_IN,
+    liveCount: 0,
+  };
 }
 
 let shared: SampleStore | null = null;
@@ -85,7 +94,7 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
           Object.assign(existing, {
             body: body.trim(),
             updated_at: at,
-            updated_by: SAMPLE_SIGNED_IN,
+            updated_by: store.signedIn,
           });
           return parseNoteRow(existing);
         }
@@ -93,7 +102,7 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
           id: `n-saved-${store.notes.length + 1}`,
           wound_id: checkId,
           patient_id: patientId,
-          doctor_id: SAMPLE_SIGNED_IN,
+          doctor_id: store.signedIn,
           body: body.trim(),
           created_at: at,
           updated_at: at,
@@ -105,7 +114,21 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
     },
     session: {
       currentDoctor: async () =>
-        parseDoctorRow(SAMPLE_DOCTORS.find((d) => d.user_id === SAMPLE_SIGNED_IN)),
+        parseDoctorRow(SAMPLE_DOCTORS.find((d) => d.user_id === store.signedIn)),
+      signIn: async (email, password) => {
+        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        if (currentScenario() === 'error') throw new DataError('Network');
+        const doctorIds = new Set(SAMPLE_DOCTORS.map((d) => d.user_id));
+        const user = SAMPLE_USERS.find(
+          (u) => doctorIds.has(u.user_id) && u.email?.toLowerCase() === email.trim().toLowerCase(),
+        );
+        if (!user || password !== SAMPLE_PASSWORD) throw new DataError('InvalidCredentials');
+        store.signedIn = user.user_id;
+      },
+      requestPasswordReset: async () => {
+        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        if (currentScenario() === 'error') throw new DataError('Network');
+      },
       signOut: async () => {},
     },
     doctors: { list: async () => SAMPLE_DOCTORS.map(parseDoctorRow) },

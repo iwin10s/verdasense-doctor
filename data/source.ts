@@ -57,7 +57,7 @@ function supabasePending(): Repositories {
     storage: { imagesFor: fail },
     recommendations: { latestForCheck: fail },
     clock: systemClock,
-    session: { currentDoctor: fail, signOut: fail },
+    session: { currentDoctor: fail, signIn: fail, requestPasswordReset: fail, signOut: fail },
     live: { subscribe: () => () => {} },
   };
 }

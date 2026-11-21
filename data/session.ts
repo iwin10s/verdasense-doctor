@@ -24,6 +24,13 @@ export function parseDoctorRow(row: unknown): Doctor {
 
 export interface SessionRepository {
   currentDoctor(): Promise<Doctor>;
+  /** FR_DAU_01. Wrong password or unknown email → DataError('InvalidCredentials'). */
+  signIn(email: string, password: string): Promise<void>;
+  /**
+   * FR_DAU_04: emails a reset link. Resolves for any well-formed address, so
+   * the page never reveals which emails belong to a doctor.
+   */
+  requestPasswordReset(email: string): Promise<void>;
   signOut(): Promise<void>;
 }
 

@@ -669,3 +669,13 @@ drafts per check (decision 37) with tests; Notes set recaptured at 1280×691
 (screen height change) incl. the discard dialog, restored draft and 1024px
 dialog. Committed separately: the logo, then the Notes tab.
 Counts: lint 0/0 · typecheck clean · tests 616/616 (49 files).
+
+## 2026-11-22 · Stage 4 · Auth screens (sign-in, error, reset, link sent) · round 1 APPROVE
+
+Session signIn / requestPasswordReset (sample: the doctors' emails +
+SAMPLE_PASSWORD; InvalidCredentials for wrong password, unknown or patient
+email; reset resolves for any address). features/auth, app/(auth) routes;
+Sign out → /sign-in. Fidelity auth-*.png + auth.md (8 differences; reset
+copy verbatim from the Stitch HTML). No findings.
+Counts: lint 0/0 · typecheck clean · tests 626/626 (50 files) · sandbox
+webpack build + check-no-sample OK.
