@@ -1,6 +1,6 @@
 # Advisor log
 
-## ▶ Stage 4 summary (22 Nov 2026): screens on sample data, done; closing waits for the owner's run
+## ▶ Stage 4 summary (22 Nov 2026): CLOSED by the owner
 
 Every screen of architecture §9 stage 4 is built on sample data behind the
 `data/` interfaces, with fidelity images + a difference list per screen in
@@ -20,12 +20,17 @@ docs/fidelity/, and committed after an advisor APPROVE:
   recommendation states, 1–2000 chars, unsaved-note Dialog, drafts),
   38–40 (Appointments: day split, "Status unknown", Toast wording);
   architecture §11 Notes row, §13 shifted timelines, FR_DAP_03 row.
-- Owner's last run (before Appointments): build + check:bundle pass, e2e
-  26/26. To close stage 4: `! rm -rf .next`, `npm run build && npm run
-  check:bundle`, `npm run test:e2e` on this commit; commit decisions
-  38–40 + FR_DAP_03 in ~/VerdaSense/design.
+- **Gate (owner, on 57a7b9f):** Turbopack build + check:bundle pass;
+  e2e 26/26; design repo decisions 38–40 + FR_DAP_03 committed at 55c6661.
+  Stage 4 closed by the owner. **Correction:** the 26 e2e tests did NOT
+  include Appointments specs (`playwright test --list`: gallery, prod-404
+  and smoke only). Added afterwards: tests/e2e/appointments.spec.ts, 6 tests
+  × Chromium and WebKit = 12 (total 38), on the dev server with
+  DATA_SOURCE=sample; not yet run by the owner (no e2e in the sandbox).
+- Owner's earlier run (before Appointments): build + check:bundle pass, e2e
+  26/26.
 - Not in stage 4: update-password page and route protection (need real
-  sessions), Playwright specs for the new screens (stage 7). Stage 5 (SQL,
+  sessions), Playwright specs for the new screens beyond the owner's (stage 7). Stage 5 (SQL,
   test doctor account, `list-clinic-events`) is ask-first: not started.
 - Captures since 22 Nov are 1280 × 691 (screen height); Patients, Checks
   and Progress images predate the logo (noted in their lists).
@@ -733,3 +738,99 @@ retaken. No findings on the code; the stage close waits for the owner's
 Turbopack build, check:bundle and e2e on this commit.
 Counts: lint 0/0 · typecheck clean · tests 646/646 (52 files) · sandbox
 webpack build + check-no-sample OK.
+
+## 2026-11-22 · Stage 5 step 1 · SQL schema + RLS migration files (written, not applied)
+
+Owner go for stage 5 step 1 only. supabase/migrations/ 0001 doctors +
+is_doctor(), 0002 doctor SELECT policies (additive), 0003 doctor_notes,
+0004 realtime (adds missing tables only), 0005 appointments status check
+(NOT VALID, optional); supabase/preflight/stage5_preflight.sql (read
+only); tests/migrations.test.ts (static guards). Nothing applied, no .env,
+no edge function, no account, no Supabase swap. Stopped for the owner:
+note-edit rule conflicts with decision 3 / FR_REC_05; status values stay
+lowercase. Advisor not run yet (owner asked to stop and review first).
+Counts: lint 0/0 · typecheck clean · tests 665/665 (53 files).
+
+## 2026-11-22 · Stage 5 step 1 · Applied to Supabase by the owner (~10:50)
+
+The owner applied the stage 5 SQL from the advisor's copy:
+- 0001 doctors + is_doctor(): as written.
+- 0002 doctor read policies: as written; storage policy applied via: not
+  stated by the owner (the note read "FILL:<SQL editor / Dashboard>").
+- 0003 doctor_notes with one change: the UPDATE policy is "doctor_notes:
+  doctors edit", using/with check (public.is_doctor()), per plan decision 3
+  / FR_REC_05 (any active doctor edits any note's body). The owner's earlier
+  "own notes only" rule is withdrawn. Column grant, stamp trigger, no
+  deletes unchanged.
+- 0004 realtime: as written.
+- 0005 appointments status check: NOT applied; removed from the repo.
+- Preflight run before applying: not stated (the note read "FILL:<run
+  before applying / not run>").
+- Verification output: not included in the owner's message; to be added.
+
+Repo now matches the database (verified, see the next entry): 0003 cites
+decision 3 with the edit policy;
+0005 deleted; tests/migrations.test.ts checks the UPDATE policy doesn't
+require doctor_id = auth.uid() (fails with the old policy) and that no
+appointments migration exists.
+
+### Backlog
+
+- Add an appointments status check after preflight P4 shows only
+  confirmed/cancelled and all writers are verified.
+
+## 2026-11-22 · Stage 5 step 1 repo sync + Appointments e2e · ASK_OWNER
+
+Advisor: no defects in the SQL or tests (read-only pass of 0001–0004 against
+plan §4: SELECT-only doctor policies, insert as self on that patient's
+check, any doctor edits body only, no deletes). Open for the owner before
+commit/push: (1) verification output + preflight ran? + storage policy via
+SQL editor or Dashboard; (2) `npm run test:e2e` with the new specs (38
+expected; the 3101 dev server now has DATA_SOURCE=sample); (3) confirm
+commit + push after seeing this. 0003 header now says "per the owner's
+report; verification output pending". Nothing committed.
+Counts: lint 0/0 · typecheck clean · tests 664/664 (53 files).
+
+## 2026-11-22 · Stage 5 step 1 · Owner's verification output, commits
+
+Owner's output (pasted in chat):
+- pg_policies, the 12 policies added by 0001–0003: appointments, users,
+  wounds, time_assessments, recommendation_snapshots, retrieval_snapshots
+  "doctors read" (SELECT); storage.objects "app files: doctors read"
+  (SELECT); doctors "doctors: read" (SELECT); doctor_notes "patient reads
+  own" (SELECT), "doctors read" (SELECT), "doctors insert own" (INSERT),
+  "doctors edit" (UPDATE). Matches 0001–0003 as committed.
+- doctor_notes column grants to authenticated: SELECT and INSERT on all 8
+  columns; UPDATE on body only. No anon rows. Matches 0003.
+- Not stated (placeholders left in the owner's note): whether the
+  preflight ran; storage policy via SQL editor or Dashboard; the third
+  query result; the e2e count with the new Appointments specs (38 listed).
+
+Finding from the grants (no change made; SQL is ask-first): the table-level
+INSERT grant (as in plan §4.4) lets a doctor set `updated_by`,
+`updated_at`, `created_at` and `id` on insert, so a new note could claim
+"Edited by Dr. <someone else>" before any edit. Proposed fix for the
+owner: `revoke insert on public.doctor_notes from authenticated; grant
+insert (wound_id, patient_id, doctor_id, body) on public.doctor_notes to
+authenticated;` (defaults fill the rest).
+
+Test-doctor plan: step 4 (deleting the doctor's public.users row) dropped
+by the owner. Doctors are excluded from the roster by query (plan §4.2
+option A).
+
+Migration checks 19 → 18: the three per-file checks for the deleted 0005
+file (never mentions wound_area_cm2; no grant to anon / no anon or public
+policy; never drops or alters a policy) went with the file; two were added
+(doctor_notes UPDATE is "doctors edit" without doctor_id = auth.uid();
+no appointments status migration). Suite 665 → 664.
+
+Production-404 and smoke specs run only in the chromium / webkit projects
+against the production build on 3100 (12 of the 38); the gallery and
+Appointments specs run on the 3101 dev server with DATA_SOURCE=sample.
+
+### Backlog
+
+- Stage 6: the Supabase patients query must exclude doctors
+  (`users where user_id not in (select user_id from doctors)`, plan §4.2
+  option A); the sample repository already does.
+- doctor_notes INSERT column grant (above), owner's decision.
