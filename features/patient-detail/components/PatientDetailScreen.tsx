@@ -17,6 +17,7 @@ import { PatientHeaderCard } from '@/features/patient-detail/components/PatientH
 import { ProgressTab } from '@/features/patient-detail/components/ProgressTab';
 import { detailCopy as copy } from '@/features/patient-detail/copy';
 import { useLiveChecks } from '@/features/patient-detail/hooks/useLiveChecks';
+import { useLiveNotes } from '@/features/patient-detail/hooks/useLiveNotes';
 import { usePatientBundle } from '@/features/patient-detail/hooks/usePatientDetail';
 import { pickSite, siteOptions, sitesOf } from '@/features/patient-detail/model';
 import { UnsavedNoteProvider, useUnsavedNote } from '@/features/patient-detail/unsavedNote';
@@ -66,6 +67,11 @@ function PatientDetailContent({ patientId }: { patientId: string }) {
       if (Object.keys(pin).length > 0) setParams(pin);
     },
     onView: (check) => go({ tab: null, site: woundSiteOf(check), check: check.id }),
+  });
+
+  useLiveNotes(patientId, bundle.data?.patient.name ?? null, bundle.data?.me.id ?? null, (id) => {
+    const check = bundle.data?.checks.find((c) => c.id === id);
+    if (check) go({ tab: 'notes', site: woundSiteOf(check), check: check.id });
   });
 
   const crumbs = [

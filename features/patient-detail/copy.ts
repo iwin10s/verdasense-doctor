@@ -88,5 +88,7 @@ export const detailCopy = {
     noPrevious: 'No other notes on this wound yet.',
   },
   liveCheck: (name: string, site: string) => `New check from ${name} · ${site}`,
+  /** Proposed wording (not yet a plan §3 decision): another doctor's note. */
+  liveNote: (name: string) => `Note updated: ${name}`,
   view: 'View',
 } as const;

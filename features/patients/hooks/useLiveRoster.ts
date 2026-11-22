@@ -26,6 +26,13 @@ export function useLiveRoster() {
     void repositories().then((repos) => {
       if (!active) return;
       unsubscribe = repos.live.subscribe((event) => {
+        // Another doctor's note flips the review chip: refetch in place only
+        // (a Toast per note on the roster would be noise; the detail screen
+        // announces it).
+        if (event.kind === 'note-changed') {
+          void queryClient.invalidateQueries({ queryKey: patientKeys.all });
+          return;
+        }
         if (event.kind !== 'check-added') return;
         const { check } = event;
         void queryClient.invalidateQueries({ queryKey: patientKeys.all });

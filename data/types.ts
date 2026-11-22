@@ -59,6 +59,15 @@ export type LiveEvent =
       patientId: string;
       /** Realtime INSERT or UPDATE on the row. */
       change: 'inserted' | 'updated';
+    }
+  /** A doctor note was written or edited (realtime on `doctor_notes`). */
+  | {
+      kind: 'note-changed';
+      noteId: string;
+      checkId: string;
+      patientId: string;
+      /** Who wrote or last edited it (updated_by, else the author). */
+      editorId: string;
     };
 
 /** What happened, for copy in the feature (architecture §6). */

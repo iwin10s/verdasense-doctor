@@ -1,8 +1,9 @@
 /**
  * The one place that picks the repositories (architecture §2.2):
  * DATA_SOURCE=sample → data/sample (dev only; a production build with it
- * fails in next.config.ts), otherwise Supabase. The sample modules are only
- * imported behind that switch, so they're dropped from other builds.
+ * fails in next.config.ts); DATA_SOURCE=supabase → data/supabase; unset →
+ * not connected (every call fails clearly). Each module is only imported
+ * behind its switch, so it's dropped from other builds.
  */
 import type { AppointmentsRepository } from '@/data/appointments';
 import type { CalendarRepository } from '@/data/calendar';
@@ -40,16 +41,24 @@ export function repositories(): Promise<Repositories> {
   cached ??=
     process.env.DATA_SOURCE === 'sample'
       ? import('@/data/sample/repositories').then((m) => m.sampleRepositories())
-      : Promise.resolve(supabasePending());
+      : process.env.DATA_SOURCE === 'supabase'
+        ? import('@/data/supabase/repositories').then((m) =>
+            m.supabaseRepositories(m.browserClient(), {
+              siteUrl:
+                process.env.NEXT_PUBLIC_SITE_URL ||
+                (typeof window === 'undefined' ? undefined : window.location.origin),
+            }),
+          )
+        : Promise.resolve(notConnected());
   return cached;
 }
 
-/** Supabase repositories arrive in stage 6 (architecture §9); until then every call fails clearly. */
-function supabasePending(): Repositories {
+/** No DATA_SOURCE: every call fails clearly. */
+function notConnected(): Repositories {
   const fail = async (): Promise<never> => {
     throw new DataError(
       'Unexpected',
-      'Supabase repositories are not built yet (stage 6). Run with DATA_SOURCE=sample.',
+      'No data source. Run with DATA_SOURCE=sample or DATA_SOURCE=supabase.',
     );
   };
   return {

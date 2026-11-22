@@ -895,3 +895,41 @@ SUPABASE_URL, SUPABASE_ANON_KEY (built in). Settings: Verify JWT on;
 0001–0002 applied (done); `deno check` before `supabase functions deploy
 list-clinic-events`. Deploy is the owner's.
 Counts: lint 0/0 · typecheck clean · tests 688/688 (54 files).
+
+## 2026-11-22 · Batch step 3 · Supabase data source (DATA_SOURCE=supabase) · FIX → APPROVE
+
+- Deps (architecture §1): @supabase/supabase-js 2.119.0, @supabase/ssr
+  0.12.7, pinned.
+- DATA_SOURCE: sample, or unset on the dev server → sample; `supabase` only
+  when named; unset in a production build → none (not connected). Sample in
+  a production build still fails. Architecture §2.2 updated (uncommitted in
+  ~/VerdaSense/design), citing the owner's batch.
+- data/supabase/: browser client (publishable key only), error mapping (raw
+  messages dropped), repositories (explicit columns, no area column; roster
+  excludes doctors by query; notes insert 4 columns / update body by id, no
+  upsert; signed URLs 1 h; non-doctor sign-in → signed out,
+  "Incorrect email or password"; calendar via list-clinic-events), realtime
+  (wounds, appointments, doctor_notes).
+- proxy.ts + data/server/proxySession.ts: only with DATA_SOURCE=supabase;
+  dashboard needs a session and is_doctor().
+- LiveEvent 'note-changed'; useLiveNotes (another doctor's note → refetch
+  in place + Toast; own edits skipped); roster refetches silently.
+- .env.example: placeholders only.
+- Round 1 FIX: dev default must stay sample; architecture §2.2 out of date.
+  Round 2 APPROVE.
+- Mocked tests: repositories 15, live 4, proxy 7, live-notes screen 2,
+  DATA_SOURCE 2.
+
+Open for the owner:
+- PROPOSED Toast wording "Note updated: <patient name>" (not a §3
+  decision yet).
+- No /update-password page: with Supabase the reset link 404s until it is
+  built from a Stitch screen.
+- data/database.types.ts not generated (needs a project connection).
+- Not-a-doctor redirect to /sign-in shows no message.
+- One realtime channel per live hook (fine now; could share one later).
+- e2e not run (sandbox).
+Counts: lint 0/0 · typecheck clean · tests 717/717 (57 files); sandbox
+production build OK, check:bundle OK.
+
+.env.example could not be committed from the sandbox (git cannot read .env* files there); the owner adds it: `git add .env.example`.

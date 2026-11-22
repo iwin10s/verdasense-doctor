@@ -79,9 +79,23 @@ describe('DATA_SOURCE guard (architecture §2.2)', () => {
       expect(nextConfig(PHASE_DEVELOPMENT_SERVER).env).toMatchObject({ DATA_SOURCE: 'sample' }),
     );
   });
-  it('default is supabase', () => {
+  it('unset on the dev server is sample (owner, 22 Nov)', () => {
     withEnv(undefined, () =>
+      expect(nextConfig(PHASE_DEVELOPMENT_SERVER).env).toMatchObject({ DATA_SOURCE: 'sample' }),
+    );
+    withEnv('supabase', () =>
+      expect(nextConfig(PHASE_DEVELOPMENT_SERVER).env).toMatchObject({ DATA_SOURCE: 'supabase' }),
+    );
+  });
+  it('unset in a build is "none" (not connected); Supabase only when named (owner, 22 Nov)', () => {
+    withEnv(undefined, () =>
+      expect(nextConfig(PHASE_PRODUCTION_BUILD).env).toMatchObject({ DATA_SOURCE: 'none' }),
+    );
+    withEnv('supabase', () =>
       expect(nextConfig(PHASE_PRODUCTION_BUILD).env).toMatchObject({ DATA_SOURCE: 'supabase' }),
+    );
+    withEnv('Supabase', () =>
+      expect(nextConfig(PHASE_PRODUCTION_BUILD).env).toMatchObject({ DATA_SOURCE: 'none' }),
     );
   });
 });

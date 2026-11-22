@@ -12,12 +12,26 @@ import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants
 export const DEV_PAGE_EXTENSIONS = ['dev.tsx', 'tsx', 'ts'];
 export const PROD_PAGE_EXTENSIONS = ['tsx', 'ts'];
 
-/** `DATA_SOURCE` picks the repositories: `supabase` (default) or `sample`. */
-export const dataSourceOf = (env: NodeJS.ProcessEnv) =>
-  env.DATA_SOURCE === 'sample' ? 'sample' : 'supabase';
+/**
+ * `DATA_SOURCE` picks the repositories (owner's batch, 22 Nov 2026: "Keep
+ * DATA_SOURCE=sample as the default everywhere", "Don't switch the default
+ * to supabase"):
+ * - `sample`, or unset on the dev server → sample data;
+ * - `supabase` → Supabase, only when named;
+ * - unset in a production build → none (not connected: every call fails).
+ * A production build with `sample` fails (architecture §2.2).
+ */
+export const dataSourceOf = (env: NodeJS.ProcessEnv, phase: string) =>
+  env.DATA_SOURCE === 'sample'
+    ? 'sample'
+    : env.DATA_SOURCE === 'supabase'
+      ? 'supabase'
+      : env.DATA_SOURCE === undefined && phase === PHASE_DEVELOPMENT_SERVER
+        ? 'sample'
+        : 'none';
 
 export default function nextConfig(phase: string): NextConfig {
-  const dataSource = dataSourceOf(process.env);
+  const dataSource = dataSourceOf(process.env, phase);
   // Sample data, the sample signed-in doctor and "Fire live event" must never
   // ship (architecture §2.2): a production build with DATA_SOURCE=sample fails.
   if (phase === PHASE_PRODUCTION_BUILD && dataSource === 'sample') {

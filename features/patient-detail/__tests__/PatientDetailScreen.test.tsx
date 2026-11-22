@@ -3,6 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { ToastProvider } from '@/components';
+import { emitLiveEvent } from '@/data/sample/controller';
 import { createSampleStore, fireSampleCheck, sampleRepositories } from '@/data/sample/repositories';
 import { PatientDetailScreen } from '@/features/patient-detail/components/PatientDetailScreen';
 import { guardedLeave } from '@/lib/leaveGuard';
@@ -625,5 +626,52 @@ describe('Patient detail · note drafts survive Back/Forward (plan §3 decision 
     await waitFor(() => expect(readDraft('S2-3')).toBe('Oops'));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(readDraft('S2-3')).toBeNull();
+  });
+});
+
+describe('Patient detail · live notes (realtime on doctor_notes)', () => {
+  const editBy = (editorId: string) => {
+    const note = store.current!.notes.find((n) => n.id === 'n-1')!;
+    note.body = 'Edited by a colleague.';
+    note.updated_by = editorId;
+    emitLiveEvent({
+      kind: 'note-changed',
+      noteId: 'n-1',
+      checkId: 'S1-5',
+      patientId: 'p-aisyah',
+      editorId,
+    });
+  };
+
+  it("another doctor's edit: Toast, refreshed in place; the text being written stays", async () => {
+    renderScreen('p-aisyah', { search: 'tab=notes&check=S1-4' });
+    const box = await screen.findByRole('textbox', { name: 'Note for the patient' });
+    await userEvent.type(box, 'Half-written note');
+    nav.router.replace.mockClear();
+    act(() => editBy('d-ben'));
+    expect(await screen.findByText('Note updated: Aisyah Rahman')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Edited by a colleague.')).toBeInTheDocument());
+    expect(screen.getByRole('textbox', { name: 'Note for the patient' })).toHaveValue(
+      'Half-written note',
+    );
+    expect(box).toHaveFocus();
+    expect(nav.router.replace).not.toHaveBeenCalled();
+  });
+
+  it('own save or another patient: no Toast', async () => {
+    renderScreen('p-aisyah', { search: 'tab=notes&check=S1-4' });
+    await screen.findByRole('textbox', { name: 'Note for the patient' });
+    act(() => editBy('d-aria'));
+    act(() =>
+      emitLiveEvent({
+        kind: 'note-changed',
+        noteId: 'x',
+        checkId: 'x',
+        patientId: 'p-daniel',
+        editorId: 'd-ben',
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText(/Note updated/)).toBeNull();
   });
 });
