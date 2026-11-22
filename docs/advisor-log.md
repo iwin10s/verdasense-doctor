@@ -874,3 +874,24 @@ applies). Migration test pins order and the exact columns. Carry into
 step 3: the Supabase notes repository inserts only those four columns and
 updates only body by id (no multi-column upsert), with mocked tests.
 Counts: lint 0/0 · typecheck clean · tests 668/668 (53 files).
+
+## 2026-11-22 · Batch step 2 · list-clinic-events (written, NOT deployed) · FIX → APPROVE
+
+supabase/functions/list-clinic-events/{handler.ts,index.ts}, plan §6 B:
+JWT → user (401), is_doctor() (403; a failed check 502), 1–90 Malaysia
+days, Google events.list read-only (singleEvents, orderBy startTime,
+Asia/Kuala_Lumpur, paged), appointments looked up by google_event_id as
+the caller under RLS (no service role key), output `{ events: [...] }`
+with appointmentId + stored appointmentStatus. No DB writes, nothing
+logged. tests/listClinicEvents.test.ts: 20 tests, Supabase and Google mocked.
+- Round 1 FIX: plan §6 B output line didn't match. Updated in
+  ~/VerdaSense/design/doctor_dashboard_plan.md (uncommitted, for the
+  owner), citing the owner's batch instruction. Also: isDoctor failure →
+  502, comments on the paging cap and the `in` filter, `deno check` note.
+- Round 2 APPROVE.
+Secrets (names only): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+GOOGLE_REFRESH_TOKEN, CLINIC_CALENDAR_ID (already set for book-slot);
+SUPABASE_URL, SUPABASE_ANON_KEY (built in). Settings: Verify JWT on;
+0001–0002 applied (done); `deno check` before `supabase functions deploy
+list-clinic-events`. Deploy is the owner's.
+Counts: lint 0/0 · typecheck clean · tests 688/688 (54 files).

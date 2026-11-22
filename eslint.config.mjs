@@ -24,6 +24,8 @@ export default defineConfig([
     'playwright-report/**',
     'test-results/**',
     'next-env.d.ts',
+    // Deno entry points (URL imports, Deno globals); the logic is in handler.ts.
+    'supabase/functions/*/index.ts',
   ]),
   {
     plugins: {
