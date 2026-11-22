@@ -837,7 +837,30 @@ Appointments specs run on the 3101 dev server with DATA_SOURCE=sample.
 
 ## 2026-11-22 · e2e with the Appointments specs (owner)
 
-After `rm -rf .next`, the owner ran `npm run test:e2e` on 2d51797: "done and
-passed" (38 tests listed: 26 earlier + 12 Appointments; exact count not
-stated). Production-404/smoke on the production build, gallery and
+After `rm -rf .next`, the owner ran `npm run test:e2e` on 2d51797.
+**Correction (owner, later message): 36/38 passed, 2 failed.** The first
+note "done and passed" was wrong. The failing tests are not named yet; they
+need the owner's output to fix (no e2e in the sandbox). Production-404/smoke on the production build, gallery and
 Appointments on the sample dev server.
+
+## 2026-11-22 · Batch step 0 · Housekeeping (owner away; batch rules)
+
+- ae40f78 pushed.
+- Corrections from the owner: e2e **36/38** (2 failures, names not given;
+  the batch template still read "FILL:<passed>/38", the earlier message
+  said 36); preflight **not run** before applying; storage policy applied
+  via the **SQL editor**; third query result = the doctor_notes column
+  grants (authenticated: SELECT + INSERT on all 8 columns, UPDATE on body),
+  as already logged.
+- Test-doctor plan: no delete from public.users (plan §4.2 option A,
+  doctors excluded by query). Confirmed: the plan shown on 22 Nov has no
+  such step.
+- Production-404 + smoke specs: run only in the chromium / webkit projects
+  against the production build on 3100 (`playwright test --list`: 12 of
+  38); gallery + Appointments specs on the 3101 sample dev server. No fix
+  needed.
+- Migration checks 19 → 18: three removed (not two), the per-file checks
+  for the deleted 0005 file: "never mentions wound_area_cm2", "no grant to
+  anon, no policy for anon or public", "never drops or alters an existing
+  policy"; two added: "doctor_notes UPDATE: any active doctor (decision
+  3)", "appointments is not constrained in stage 5".
