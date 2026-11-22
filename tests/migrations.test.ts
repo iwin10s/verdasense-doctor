@@ -51,6 +51,22 @@ describe('supabase migrations (stage 5 step 1)', () => {
     expect(update).not.toMatch(/doctor_id\s*=\s*\(select auth\.uid\(\)\)/);
     expect(notes).toMatch(/grant update \(body\) on public\.doctor_notes to authenticated/);
   });
+  it('doctor_notes INSERT is narrowed to wound_id, patient_id, doctor_id, body', () => {
+    const narrow = code('20261122120005_doctor_notes_insert_columns.sql');
+    expect(narrow).toMatch(/revoke insert on public\.doctor_notes from authenticated/i);
+    const grant = narrow.match(
+      /grant insert \(([^)]*)\) on public\.doctor_notes to authenticated/i,
+    );
+    expect(
+      grant?.[1]
+        ?.split(',')
+        .map((c) => c.trim())
+        .sort(),
+    ).toEqual(['body', 'doctor_id', 'patient_id', 'wound_id']);
+    // Revoke comes before the column grant, so the grant is what remains.
+    expect(narrow.search(/revoke insert/i)).toBeLessThan(narrow.search(/grant insert/i));
+    expect(narrow).not.toMatch(/\b(updated_by|updated_at|created_at)\b/);
+  });
   it('appointments is not constrained in stage 5 (status check is backlog)', () => {
     expect(files.some((f) => /appointments_status/.test(f))).toBe(false);
   });

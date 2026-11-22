@@ -864,3 +864,13 @@ Appointments on the sample dev server.
   anon, no policy for anon or public", "never drops or alters an existing
   policy"; two added: "doctor_notes UPDATE: any active doctor (decision
   3)", "appointments is not constrained in stage 5".
+
+## 2026-11-22 · Batch step 1 · Narrow doctor_notes INSERT grant · APPROVE
+
+supabase/migrations/20261122120005_doctor_notes_insert_columns.sql:
+revoke insert on doctor_notes from authenticated, then grant insert
+(wound_id, patient_id, doctor_id, body). Written, NOT applied (owner
+applies). Migration test pins order and the exact columns. Carry into
+step 3: the Supabase notes repository inserts only those four columns and
+updates only body by id (no multi-column upsert), with mocked tests.
+Counts: lint 0/0 · typecheck clean · tests 668/668 (53 files).
