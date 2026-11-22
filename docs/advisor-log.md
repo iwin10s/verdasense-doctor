@@ -834,3 +834,10 @@ Appointments specs run on the 3101 dev server with DATA_SOURCE=sample.
   (`users where user_id not in (select user_id from doctors)`, plan §4.2
   option A); the sample repository already does.
 - doctor_notes INSERT column grant (above), owner's decision.
+
+## 2026-11-22 · e2e with the Appointments specs (owner)
+
+After `rm -rf .next`, the owner ran `npm run test:e2e` on 2d51797: "done and
+passed" (38 tests listed: 26 earlier + 12 Appointments; exact count not
+stated). Production-404/smoke on the production build, gallery and
+Appointments on the sample dev server.
