@@ -128,6 +128,16 @@ describe('ChipGroup', () => {
 });
 
 describe('ListRow', () => {
+  it('a value can be an element (a status chip); false hides the row', () => {
+    render(
+      <ListRows>
+        <ListRow label="Status" value={<span>Confirmed</span>} />
+        <ListRow label="Hidden" value={false} />
+      </ListRows>,
+    );
+    expect(screen.getByText('Confirmed')).toBeInTheDocument();
+    expect(screen.queryByText('Hidden')).toBeNull();
+  });
   it('shows label and value; hides the row when the value is missing', () => {
     render(
       <ListRows>

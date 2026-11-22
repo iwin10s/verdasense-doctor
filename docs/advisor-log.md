@@ -1,5 +1,36 @@
 # Advisor log
 
+## ▶ Stage 4 summary (22 Nov 2026): screens on sample data, done; closing waits for the owner's run
+
+Every screen of architecture §9 stage 4 is built on sample data behind the
+`data/` interfaces, with fidelity images + a difference list per screen in
+docs/fidelity/, and committed after an advisor APPROVE:
+
+| Screen | Commit | Fidelity |
+|---|---|---|
+| Patients | 09a3392 (+ b150984 sample dates) | patients*.png, patients.md |
+| Patient detail · Checks | 2a57ec2 | patient-checks*.png, .md |
+| Patient detail · Progress | ecf7178 | patient-progress*.png, .md |
+| Patient detail · Notes | 1ec6806 | patient-notes*.png, .md |
+| Sidebar logo | 5b5aa3c (+ 9d6a601 source in assets/) | – |
+| Auth: sign-in, error, reset, link sent | b2de400 | auth*.png, auth.md |
+| Appointments | this commit | appointments*.png, .md |
+
+- Owner decisions recorded in plan §3: 33 (check Toast), 34–37 (Notes:
+  recommendation states, 1–2000 chars, unsaved-note Dialog, drafts),
+  38–40 (Appointments: day split, "Status unknown", Toast wording);
+  architecture §11 Notes row, §13 shifted timelines, FR_DAP_03 row.
+- Owner's last run (before Appointments): build + check:bundle pass, e2e
+  26/26. To close stage 4: `! rm -rf .next`, `npm run build && npm run
+  check:bundle`, `npm run test:e2e` on this commit; commit decisions
+  38–40 + FR_DAP_03 in ~/VerdaSense/design.
+- Not in stage 4: update-password page and route protection (need real
+  sessions), Playwright specs for the new screens (stage 7). Stage 5 (SQL,
+  test doctor account, `list-clinic-events`) is ask-first: not started.
+- Captures since 22 Nov are 1280 × 691 (screen height); Patients, Checks
+  and Progress images predate the logo (noted in their lists).
+- Final counts: lint 0/0 · typecheck clean · 646 tests (52 files).
+
 One entry per advisor round (CLAUDE.md "Advisor loop"): date, step, verdict,
 findings, lint / type / test counts, and what changed.
 
@@ -678,4 +709,27 @@ email; reset resolves for any address). features/auth, app/(auth) routes;
 Sign out → /sign-in. Fidelity auth-*.png + auth.md (8 differences; reset
 copy verbatim from the Stitch HTML). No findings.
 Counts: lint 0/0 · typecheck clean · tests 626/626 (50 files) · sandbox
+webpack build + check-no-sample OK.
+
+## 2026-11-22 · Stage 4 · Appointments · round 1 ASK_OWNER (stage gate)
+
+Built on sample data (A1–A6, merge per plan §6, sync error only on failure,
+live changes, detail panel with Meet link). Not committed. Owner decisions
+needed: (1) Upcoming/Past split by Malaysia day (built) vs by exact start
+time (FR_DAP_03 "split by injected now"); (2) stored statuses other than
+confirmed/completed/cancelled: show Confirmed (built) or treat as
+unexpected. Stage 4 gate: owner's Turbopack build + check:bundle and e2e.
+Counts: lint 0/0 · typecheck clean · tests 644/644 (52 files) · sandbox
+webpack build + check-no-sample OK.
+
+## 2026-11-22 · Stage 4 · Appointments · round 2 (code approved; ASK_OWNER = stage gate only)
+
+Owner decisions applied: day split (plan §3 decision 38, FR_DAP_03 row
+updated), "Status unknown" for any value other than confirmed/cancelled
+(decision 39; read-only check: the app writes only confirmed and
+cancelled, nothing writes completed), Toasts New / Cancelled / Updated
+(decision 40). assets/ committed (9d6a601). Past and live-update images
+retaken. No findings on the code; the stage close waits for the owner's
+Turbopack build, check:bundle and e2e on this commit.
+Counts: lint 0/0 · typecheck clean · tests 646/646 (52 files) · sandbox
 webpack build + check-no-sample OK.

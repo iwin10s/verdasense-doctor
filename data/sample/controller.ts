@@ -9,7 +9,15 @@
 import type { LiveEvent } from '@/data/types';
 
 /** `save-error`: reads work, saving a note fails (Notes tab error state). */
-export const SAMPLE_SCENARIOS = ['normal', 'empty', 'error', 'loading', 'save-error'] as const;
+export const SAMPLE_SCENARIOS = [
+  'normal',
+  'empty',
+  'error',
+  'loading',
+  'save-error',
+  /** Google Calendar call fails; the table still loads (A6). */
+  'calendar-error',
+] as const;
 export type SampleScenario = (typeof SAMPLE_SCENARIOS)[number];
 
 export function currentScenario(): SampleScenario {

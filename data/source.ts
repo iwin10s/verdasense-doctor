@@ -4,6 +4,8 @@
  * fails in next.config.ts), otherwise Supabase. The sample modules are only
  * imported behind that switch, so they're dropped from other builds.
  */
+import type { AppointmentsRepository } from '@/data/appointments';
+import type { CalendarRepository } from '@/data/calendar';
 import type { ChecksRepository } from '@/data/checks';
 import type { ClinicRepository } from '@/data/clinic';
 import { type Clock, systemClock } from '@/data/clock';
@@ -24,6 +26,8 @@ export interface Repositories {
   clinic: ClinicRepository;
   storage: StorageRepository;
   recommendations: RecommendationsRepository;
+  appointments: AppointmentsRepository;
+  calendar: CalendarRepository;
   live: LiveFeed;
   clock: Clock;
 }
@@ -56,6 +60,8 @@ function supabasePending(): Repositories {
     clinic: { get: fail },
     storage: { imagesFor: fail },
     recommendations: { latestForCheck: fail },
+    appointments: { listForClinic: fail },
+    calendar: { listClinicEvents: fail },
     clock: systemClock,
     session: { currentDoctor: fail, signIn: fail, requestPasswordReset: fail, signOut: fail },
     live: { subscribe: () => () => {} },

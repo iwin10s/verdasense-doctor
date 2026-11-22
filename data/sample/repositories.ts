@@ -2,6 +2,8 @@
  * Sample repositories: the same interfaces as Supabase, over in-memory rows
  * that go through the same Zod parsers (architecture §2.2). Dev only.
  */
+import { type AppointmentRow, parseAppointmentRow } from '@/data/appointments';
+import { type CalendarEventRow, parseCalendarEvent } from '@/data/calendar';
 import { parseWoundRow } from '@/data/checks';
 import { parseClinicRow } from '@/data/clinic';
 import { type NoteRow, parseNoteRow } from '@/data/notes';
@@ -16,6 +18,9 @@ import {
   SAMPLE_RECOMMENDATIONS,
   SAMPLE_SIGNED_IN,
   SAMPLE_USERS,
+  sampleAppointments,
+  sampleCalendarEvents,
+  sampleLiveAppointment,
   sampleNotes,
   sampleWounds,
   woundRow,
@@ -42,6 +47,8 @@ export interface SampleStore {
   notes: NoteRow[];
   /** The signed-in sample doctor (a fake session, architecture §2.2). */
   signedIn: string;
+  appointments: AppointmentRow[];
+  calendarEvents: CalendarEventRow[];
   liveCount: number;
 }
 
@@ -51,6 +58,8 @@ export function createSampleStore(now: Date = new Date()): SampleStore {
     wounds: sampleWounds(now),
     notes: sampleNotes(now),
     signedIn: SAMPLE_SIGNED_IN,
+    appointments: sampleAppointments(now),
+    calendarEvents: sampleCalendarEvents(now),
     liveCount: 0,
   };
 }
@@ -144,6 +153,21 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
           NO_RECOMMENDATION,
         ),
     },
+    appointments: {
+      listForClinic: () => respond(() => store.appointments.map(parseAppointmentRow), []),
+    },
+    calendar: {
+      listClinicEvents: async (from, to) => {
+        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        if (currentScenario() === 'calendar-error') throw new DataError('Network');
+        if (currentScenario() === 'empty') return []; // an empty clinic has an empty calendar
+        const inRange = (e: CalendarEventRow) => {
+          const day = e.start.slice(0, 10);
+          return day >= from && day <= to;
+        };
+        return store.calendarEvents.filter(inRange).map(parseCalendarEvent);
+      },
+    },
     live: { subscribe: onLiveEvent },
     clock: { now: () => store.now },
   };
@@ -166,4 +190,43 @@ export function fireSampleCheck(
   const row = woundRow(`live-${store.liveCount}`, patient, site, { daysAgo: 0, maskCm2 }, at);
   store.wounds.push(row);
   emitLiveEvent({ kind: 'check-added', check: parseWoundRow(row) });
+}
+
+/**
+ * A live appointment change (FR_DAP_04): `new` adds a booking with its
+ * calendar event; `cancel` cancels a-3 (tomorrow); `update` moves a-1 to 11:00.
+ */
+export function fireSampleAppointment(
+  store: SampleStore = sharedStore(),
+  kind: 'new' | 'cancel' | 'update' = 'new',
+): void {
+  if (kind !== 'new') {
+    const row = store.appointments.find((a) => a.id === (kind === 'cancel' ? 'a-3' : 'a-1'));
+    if (!row) return;
+    if (kind === 'cancel') row.status = 'cancelled';
+    else row.time = '11:00:00';
+    emitLiveEvent({
+      kind: 'appointment-changed',
+      appointmentId: String(row.id),
+      patientId: row.user_id,
+      change: 'updated',
+    });
+    return;
+  }
+  store.liveCount += 1;
+  const row = sampleLiveAppointment(store.now, store.liveCount);
+  store.appointments.push(row);
+  store.calendarEvents.push({
+    eventId: row.google_event_id!,
+    start: `${row.date}T${row.time}+08:00`,
+    title: 'Clinic appointment',
+    status: 'confirmed',
+    appointmentId: String(row.id),
+  });
+  emitLiveEvent({
+    kind: 'appointment-changed',
+    appointmentId: String(row.id),
+    patientId: row.user_id,
+    change: 'inserted',
+  });
 }

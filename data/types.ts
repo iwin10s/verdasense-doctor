@@ -50,7 +50,16 @@ export interface Doctor {
 }
 
 /** A live change, from Supabase Realtime or the sample "Fire live event". */
-export type LiveEvent = { kind: 'check-added'; check: Check };
+export type LiveEvent =
+  | { kind: 'check-added'; check: Check }
+  /** An appointment row was inserted or changed (realtime on `appointments`). */
+  | {
+      kind: 'appointment-changed';
+      appointmentId: string;
+      patientId: string;
+      /** Realtime INSERT or UPDATE on the row. */
+      change: 'inserted' | 'updated';
+    };
 
 /** What happened, for copy in the feature (architecture §6). */
 export type DataErrorKind =

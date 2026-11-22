@@ -5,6 +5,8 @@
  * Neutral demo data: no real clinics, emails or phone numbers.
  * Dev only: imported behind DATA_SOURCE=sample (data/source.ts).
  */
+import type { AppointmentRow } from '@/data/appointments';
+import type { CalendarEventRow } from '@/data/calendar';
 import type { WoundRow } from '@/data/checks';
 import type { NoteRow } from '@/data/notes';
 import type { UserRow } from '@/data/patients';
@@ -417,3 +419,167 @@ export const SAMPLE_RECOMMENDATIONS: Record<string, SnapshotRow> = {
   S2: { status: 'safety_blocked', recommendation: null },
   S3a: { status: 'failed', recommendation: null },
 };
+
+// ---------------------------------------------------------------------------
+// Appointments (architecture §7 scenarios A1–A6), relative to `now`.
+
+/** Malaysia date of `now` plus `days` ('2026-11-23'). */
+export const mytDate = (now: Date, days = 0): string =>
+  new Date(now.getTime() + 8 * HOUR + days * DAY).toISOString().slice(0, 10);
+
+interface AppointmentSpec {
+  id: string;
+  patient: string;
+  days: number;
+  hour: number;
+  type: 'in_clinic' | 'video';
+  status: 'confirmed' | 'cancelled' | 'pending';
+  /** Calendar event id; `missing` = the event is gone from the calendar (A5). */
+  event: string | null;
+  missing?: boolean;
+}
+
+const APPOINTMENTS: AppointmentSpec[] = [
+  // A1 today / tomorrow, A2 video call with a Meet link.
+  {
+    id: 'a-1',
+    patient: 'p-aisyah',
+    days: 0,
+    hour: 10,
+    type: 'in_clinic',
+    status: 'confirmed',
+    event: 'ev-a1',
+  },
+  {
+    id: 'a-2',
+    patient: 'p-daniel',
+    days: 0,
+    hour: 15,
+    type: 'video',
+    status: 'confirmed',
+    event: 'ev-a2',
+  },
+  {
+    id: 'a-3',
+    patient: 'p-priya',
+    days: 1,
+    hour: 11,
+    type: 'in_clinic',
+    status: 'confirmed',
+    event: 'ev-a3',
+  },
+  {
+    id: 'a-4',
+    patient: 'p-farid',
+    days: 3,
+    hour: 14,
+    type: 'video',
+    status: 'confirmed',
+    event: 'ev-a4',
+  },
+  // A5 the row's calendar event is missing.
+  {
+    id: 'a-5',
+    patient: 'p-kumar',
+    days: 3,
+    hour: 16,
+    type: 'in_clinic',
+    status: 'confirmed',
+    event: 'ev-a5',
+    missing: true,
+  },
+  // A3 past rows: confirmed and cancelled; a-9 holds a value the app never
+  // writes ('pending'), shown as "Status unknown" (plan §3 decision 39).
+  {
+    id: 'a-6',
+    patient: 'p-grace',
+    days: -2,
+    hour: 9,
+    type: 'in_clinic',
+    status: 'confirmed',
+    event: 'ev-a6',
+  },
+  {
+    id: 'a-7',
+    patient: 'p-nadia',
+    days: -5,
+    hour: 13,
+    type: 'video',
+    status: 'cancelled',
+    event: 'ev-a7',
+  },
+  {
+    id: 'a-8',
+    patient: 'p-lim',
+    days: -9,
+    hour: 10,
+    type: 'in_clinic',
+    status: 'confirmed',
+    event: 'ev-a8',
+  },
+  {
+    id: 'a-9',
+    patient: 'p-daniel',
+    days: -12,
+    hour: 11,
+    type: 'in_clinic',
+    status: 'pending',
+    event: 'ev-a9',
+  },
+];
+
+const meetLink = (id: string) => `https://meet.google.com/demo-${id}`;
+
+export function sampleAppointments(now: Date): AppointmentRow[] {
+  return APPOINTMENTS.map((a) => ({
+    id: a.id,
+    user_id: a.patient,
+    date: mytDate(now, a.days),
+    time: `${String(a.hour).padStart(2, '0')}:00:00`,
+    status: a.status,
+    appointment_type: a.type,
+    meet_link: a.type === 'video' ? meetLink(a.id) : null,
+    google_event_id: a.event,
+  }));
+}
+
+/** The clinic calendar: the rows' events (not A5's) plus A4, an event only in the calendar. */
+export function sampleCalendarEvents(now: Date): CalendarEventRow[] {
+  const at = (days: number, hour: number) =>
+    `${mytDate(now, days)}T${String(hour).padStart(2, '0')}:00:00+08:00`;
+  const rows = APPOINTMENTS.filter((a) => a.event && !a.missing).map((a) => ({
+    eventId: a.event!,
+    start: at(a.days, a.hour),
+    end: at(a.days, a.hour + 1),
+    title: 'Clinic appointment',
+    status: a.status === 'cancelled' ? 'cancelled' : 'confirmed',
+    meetLink: a.type === 'video' ? meetLink(a.id) : null,
+    appointmentId: a.id,
+  }));
+  return [
+    ...rows,
+    {
+      eventId: 'ev-staff',
+      start: at(1, 9),
+      end: at(1, 10),
+      title: 'Department clinical review',
+      status: 'confirmed',
+      meetLink: null,
+      appointmentId: null,
+    },
+  ];
+}
+
+/** A live change (FR_DAP_04): a new booking the day after tomorrow at 9:00. */
+export function sampleLiveAppointment(now: Date, n: number): AppointmentRow {
+  return {
+    id: `a-live-${n}`,
+    user_id: 'p-grace',
+    date: mytDate(now, 2),
+    time: '09:00:00',
+    status: 'confirmed',
+    appointment_type: 'in_clinic',
+    meet_link: null,
+    google_event_id: `ev-live-${n}`,
+  };
+}

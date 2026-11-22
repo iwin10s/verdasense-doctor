@@ -4,7 +4,8 @@
  * Dev-only sample tools (architecture §2.2): "Fire live event" and links to
  * each sample state (normal, empty, error, loading). Rendered only when
  * DATA_SOURCE=sample, which a production build refuses. `?tools=0` hides
- * them and `?fire=1` fires one live event after load (fidelity screenshots).
+ * them; `?fire=1` fires one live check and `?fire=appointment` one live
+ * appointment change after load (fidelity screenshots).
  */
 import { FlaskConical, Zap } from 'lucide-react';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -12,7 +13,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components';
 
-const STATES = ['normal', 'empty', 'error', 'loading'] as const;
+const STATES = ['normal', 'empty', 'error', 'loading', 'calendar-error'] as const;
 
 export function SampleTools() {
   const [open, setOpen] = useState(false);
@@ -22,10 +23,17 @@ export function SampleTools() {
     const { fireSampleCheck } = await import('@/data/sample/repositories');
     fireSampleCheck();
   };
-  const fireOnLoad = params.get('fire') === '1';
+  const fireAppointment = async () => {
+    const { fireSampleAppointment } = await import('@/data/sample/repositories');
+    fireSampleAppointment();
+  };
+  const fireOnLoad = params.get('fire');
   useEffect(() => {
-    if (!fireOnLoad) return;
-    const timer = setTimeout(() => void fire(), 1500);
+    if (fireOnLoad !== '1' && fireOnLoad !== 'appointment') return;
+    const timer = setTimeout(
+      () => void (fireOnLoad === 'appointment' ? fireAppointment() : fire()),
+      1500,
+    );
     return () => clearTimeout(timer);
   }, [fireOnLoad]);
   if (params.get('tools') === '0') return null;
@@ -40,6 +48,9 @@ export function SampleTools() {
           <p className="text-label-sm text-secondary uppercase">Sample data (dev only)</p>
           <Button size="sm" icon={Zap} onClick={() => void fire()}>
             Fire live event
+          </Button>
+          <Button size="sm" variant="secondary" icon={Zap} onClick={() => void fireAppointment()}>
+            Fire appointment change
           </Button>
           <div className="flex flex-wrap gap-xs">
             {STATES.map((s) => (
