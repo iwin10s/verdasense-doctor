@@ -944,3 +944,6 @@ production build OK, check:bundle OK.
 - e2e: the owner reports 36 tests, not 38 (the "36/38" was a count, not
   two failures). Sandbox `playwright test --list` shows 38; the difference
   is not explained yet.
+- e2e (owner, 23 Nov, .env.local with DATA_SOURCE=supabase): **38 passed**
+  (26.0s), including all 12 Appointments specs on Chromium and WebKit. The
+  earlier "36" is resolved; no failures.
