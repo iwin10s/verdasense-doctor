@@ -26,6 +26,32 @@ export const authCopy = {
     back: 'Back to sign in',
     failed: "Couldn't send the link. Check your connection and try again.",
   },
+  /**
+   * /update-password, the reset email's link. No Stitch screen: built from
+   * "Clinician Password Reset" (owner, 23 Nov 2026). Wording proposed.
+   */
+  update: {
+    title: 'Set a new password',
+    description: 'Choose a new password for your account.',
+    password: 'New password',
+    passwordPlaceholder: 'Enter a new password',
+    confirm: 'Confirm new password',
+    confirmPlaceholder: 'Enter the new password again',
+    hint: 'At least 8 characters.',
+    required: 'Enter a new password.',
+    tooShort: 'Use at least 8 characters.',
+    mismatch: "The passwords don't match.",
+    submit: 'Save password',
+    failed: "Couldn't save the password. Check your connection and try again.",
+    checking: 'Checking your reset link…',
+    expiredTitle: 'This link has expired',
+    expiredText: 'Reset links work once and expire after a while. Ask for a new one.',
+    requestNew: 'Send a new link',
+    doneTitle: 'Password updated',
+    doneText: 'Your new password is saved.',
+    continue: 'Continue',
+    back: 'Back to sign in',
+  },
   linkSent: {
     title: 'Check your email',
     sentTo: 'We sent a reset link to',

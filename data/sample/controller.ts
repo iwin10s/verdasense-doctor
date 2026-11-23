@@ -17,6 +17,8 @@ export const SAMPLE_SCENARIOS = [
   'save-error',
   /** Google Calendar call fails; the table still loads (A6). */
   'calendar-error',
+  /** /update-password opened from an expired or used reset link. */
+  'link-expired',
 ] as const;
 export type SampleScenario = (typeof SAMPLE_SCENARIOS)[number];
 

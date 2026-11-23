@@ -32,6 +32,14 @@ export interface SessionRepository {
    */
   requestPasswordReset(email: string): Promise<void>;
   signOut(): Promise<void>;
+  /**
+   * The reset email's link (`/update-password?code=…`): exchanges the code
+   * for a recovery session. True when a password can now be set; false for
+   * an expired or used link.
+   */
+  beginPasswordUpdate(code: string | null): Promise<boolean>;
+  /** Sets the signed-in account's new password (after beginPasswordUpdate). */
+  updatePassword(password: string): Promise<void>;
 }
 
 export interface DoctorsRepository {

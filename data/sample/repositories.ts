@@ -139,6 +139,14 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
         if (currentScenario() === 'error') throw new DataError('Network');
       },
       signOut: async () => {},
+      beginPasswordUpdate: async () => {
+        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        return currentScenario() !== 'link-expired';
+      },
+      updatePassword: async () => {
+        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        if (currentScenario() === 'error') throw new DataError('Network');
+      },
     },
     doctors: { list: async () => SAMPLE_DOCTORS.map(parseDoctorRow) },
     clinic: { get: async () => parseClinicRow(SAMPLE_CLINIC) },

@@ -72,7 +72,14 @@ function notConnected(): Repositories {
     appointments: { listForClinic: fail },
     calendar: { listClinicEvents: fail },
     clock: systemClock,
-    session: { currentDoctor: fail, signIn: fail, requestPasswordReset: fail, signOut: fail },
+    session: {
+      currentDoctor: fail,
+      signIn: fail,
+      requestPasswordReset: fail,
+      signOut: fail,
+      beginPasswordUpdate: fail,
+      updatePassword: fail,
+    },
     live: { subscribe: () => () => {} },
   };
 }

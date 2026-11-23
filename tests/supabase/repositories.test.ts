@@ -223,6 +223,31 @@ describe('Supabase repositories (mocked client)', () => {
     });
   });
 
+  it('update password: exchanges the code, then updateUser({ password }) only', async () => {
+    const exchange = vi.fn(async () => ({ data: {}, error: null }));
+    const updateUser = vi.fn(async () => ({ data: {}, error: null }));
+    const { client, raw } = fakeClient(() => ok(null));
+    Object.assign(raw.auth, { exchangeCodeForSession: exchange, updateUser });
+    const repos = supabaseRepositories(client);
+    expect(await repos.session.beginPasswordUpdate('code-1')).toBe(true);
+    expect(exchange).toHaveBeenCalledWith('code-1');
+    await repos.session.updatePassword('long-enough-1');
+    expect(updateUser).toHaveBeenCalledWith({ password: 'long-enough-1' });
+
+    exchange.mockResolvedValueOnce({
+      data: {},
+      error: { status: 403, code: 'otp_expired' },
+    } as never);
+    expect(await repos.session.beginPasswordUpdate('used')).toBe(false);
+    raw.auth.getUser.mockResolvedValueOnce({ data: { user: null }, error: null } as never);
+    expect(await repos.session.beginPasswordUpdate(null)).toBe(false);
+    updateUser.mockResolvedValueOnce({
+      data: {},
+      error: { status: 422, code: 'weak_password' },
+    } as never);
+    await expect(repos.session.updatePassword('x')).rejects.toMatchObject({ kind: 'Unexpected' });
+  });
+
   it('storage: the app layout, signed for an hour; a missing layer is null', async () => {
     const createSignedUrls = vi.fn(async (paths: string[]) => ({
       data: paths.map((path, i) =>

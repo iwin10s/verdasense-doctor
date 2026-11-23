@@ -258,6 +258,30 @@ export function supabaseRepositories(
       async signOut() {
         await client.auth.signOut();
       },
+      async beginPasswordUpdate(code) {
+        try {
+          if (code) {
+            const { error } = await client.auth.exchangeCodeForSession(code);
+            if (error) return false; // expired, used, or another browser
+          }
+          const { data } = await client.auth.getUser();
+          return !!data.user;
+        } catch {
+          return false;
+        }
+      },
+      async updatePassword(password) {
+        let result;
+        try {
+          result = await client.auth.updateUser({ password });
+        } catch (thrown) {
+          throw toDataError(thrown);
+        }
+        if (result.error) {
+          const kind = toDataError(result.error).kind;
+          throw new DataError(kind === 'Network' ? 'Network' : 'Unexpected');
+        }
+      },
     },
 
     clinic: {

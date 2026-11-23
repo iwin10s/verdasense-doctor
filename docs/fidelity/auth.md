@@ -40,3 +40,29 @@ follow the served HTML and the owner's `AuthLayout`.
 `/sign-in` and `/reset-password` in a 1024px frame: the card (896px, the
 illustration still showing from 1024px, decision 31) spans 64–960px; no
 overflow, no overlap. `auth-1024.png` is the left 1024px of the capture.
+
+## Set a new password (`/update-password`), 23 Nov 2026
+
+No Stitch screen exists for this page (owner approved building it, plan §3
+decision 43). The reference is **Clinician Password Reset** (`4dae9910…`,
+HTML fetched fresh 23 Nov 2026; the frame image is the one used above, same
+screen). Captured against `npm run dev:sample` at 1280 × 691, dev badge
+hidden, pointer moved off the card.
+
+| Image | State | Built URL |
+|---|---|---|
+| `auth-update-password.png` | form | `/update-password?code=sample` (the code leaves the address bar once exchanged) |
+| `auth-update-password-expired.png` | expired or used link | `/update-password?sample=link-expired&code=old` |
+| `auth-update-password-done.png` | saved | the form, two matching passwords, Save password |
+| `auth-update-password-1024.png` | – (layout check) | the form in a 1024px frame |
+
+| # | Difference from the reference | Reason |
+|---|---|---|
+| 9 | Title "Set a new password" + "Choose a new password for your account." (reference: "Reset password" / "We'll email you a reset link.") | Different step of FR_DAU_04; wording proposed (decision 43) |
+| 10 | Two password fields ("New password", "Confirm new password") with a lock icon and the show/hide eye, hint "At least 8 characters." (reference: one email field) | `TextField` password, as Sign-in; decision 43 |
+| 11 | "Save password" button (reference "Send link") | Decision 43 |
+| 12 | Owner's illustration across the card; Stitch render's left column is a flat blue block | §11 auth row (decision 31), as the other auth screens |
+| 13 | Expired state: warning icon in the `warning` tokens, "This link has expired", "Send a new link" (→ /reset-password) + "Back to sign in" | No Stitch screen; same pattern as "Link Sent" (icon, title, text, primary action), tokens only (§2.5) |
+| 14 | Saved state: success icon, "Password updated", "Your new password is saved.", "Continue" (→ /patients) | No Stitch screen; same pattern as "Link Sent" |
+
+1024px: the card spans 64–960px, no overflow or overlap (`auth-update-password-1024.png`).
