@@ -933,3 +933,14 @@ Counts: lint 0/0 · typecheck clean · tests 717/717 (57 files); sandbox
 production build OK, check:bundle OK.
 
 .env.example could not be committed from the sandbox (git cannot read .env* files there); the owner adds it: `git add .env.example`.
+
+## 2026-11-23 · Owner: 0005 applied, function deployed, DATA_SOURCE=supabase
+
+- 0005 applied by the owner; their column-privilege output for
+  doctor_notes / authenticated: INSERT on body, doctor_id, patient_id,
+  wound_id only; SELECT on all 8 columns; UPDATE on body. Matches 0005.
+- list-clinic-events deployed by the owner; `.env.local` filled with
+  DATA_SOURCE=supabase (values not seen by Claude).
+- e2e: the owner reports 36 tests, not 38 (the "36/38" was a count, not
+  two failures). Sandbox `playwright test --list` shows 38; the difference
+  is not explained yet.
