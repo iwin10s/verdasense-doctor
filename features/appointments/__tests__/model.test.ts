@@ -83,6 +83,17 @@ describe('appointments model (A1–A6)', () => {
     const { upcoming } = splitEntries(mergeEntries(appointments, patients, events), NOW);
     expect(entryWhen(upcoming[0]!)).toBe(`Fri,${NB}20${NB}Nov${NB}2026 · 10:00${NB}AM (1h)`);
   });
+  it('a cancelled appointment is never in Upcoming; once its day passes it is in Past (decision 41)', () => {
+    const cancelled = appointments.map((a) =>
+      a.id === 'a-3' ? { ...a, status: 'cancelled' as const } : a,
+    );
+    const { upcoming, past } = splitEntries(mergeEntries(cancelled, patients, events), NOW);
+    expect(upcoming.map((e) => e.id)).not.toContain('a-3');
+    expect(past.map((e) => e.id)).not.toContain('a-3');
+    const later = new Date(NOW.getTime() + 7 * 24 * 3600_000);
+    const after = splitEntries(mergeEntries(cancelled, patients, events), later);
+    expect(after.past.find((e) => e.id === 'a-3')?.status).toBe('cancelled');
+  });
   it('calendar window is 90 days', () => {
     const { from, to } = calendarRange(NOW);
     expect([from, to]).toEqual(['2026-10-21', '2027-01-18']);

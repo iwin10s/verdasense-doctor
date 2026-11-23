@@ -92,11 +92,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const shiftDay = (day: string, days: number) =>
   new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 
-/** Upcoming: today (Malaysia) and later, soonest first. Past: earlier days, latest first. */
+/**
+ * Upcoming: today (Malaysia) and later, soonest first, never cancelled.
+ * Past: earlier days, latest first (decisions 38, 41).
+ */
 export function splitEntries(entries: readonly AppointmentEntry[], now: Date) {
   const today = mytDay(now);
+  // Upcoming shows only what will happen: a cancelled appointment is
+  // hidden until its day has passed, then it shows in Past with its
+  // "Cancelled" chip (plan §3 decision 41, owner 23 Nov 2026).
   const upcoming = entries
-    .filter((e) => mytDay(e.start) >= today)
+    .filter((e) => mytDay(e.start) >= today && e.status !== 'cancelled')
     .sort((a, b) => a.start.getTime() - b.start.getTime());
   const past = entries
     .filter((e) => mytDay(e.start) < today)

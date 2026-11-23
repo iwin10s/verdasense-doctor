@@ -171,13 +171,27 @@ describe('Appointments (FR_DAP_01–05)', () => {
       scroll: false,
     });
   });
-  it.each([
-    [
-      'cancel',
-      'Priya Nair',
-      /Appointment cancelled: Priya Nair · Sat,\s21\sNov\s2026 · 11:00\sAM/,
+  it('live cancel: the Toast; the row leaves Upcoming (decision 41); an open panel stays open', async () => {
+    renderScreen({ search: 'appointment=a-3' });
+    await screen.findByText('Showing 6 upcoming appointments');
+    const panel = screen.getByRole('dialog', { name: 'Appointment details' });
+    expect(textOf(panel)).toContain('Priya Nair');
+    act(() => fireSampleAppointment(store.current!, 'cancel'));
+    expect(
+      await screen.findByText(
+        /Appointment cancelled: Priya Nair · Sat,\s21\sNov\s2026 · 11:00\sAM/,
+      ),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Showing 5 upcoming appointments')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('row', { name: 'Open appointment details for Priya Nair' }),
+    ).toBeNull();
+    // The doctor's context stays: the panel is still open, now "Cancelled".
+    expect(textOf(screen.getByRole('dialog', { name: 'Appointment details' }))).toContain(
       'Cancelled',
-    ],
+    );
+  });
+  it.each([
     [
       'update',
       'Aisyah Rahman',

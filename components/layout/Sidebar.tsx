@@ -1,6 +1,7 @@
 /**
  * Sidebar (Stitch shell): brand, main navigation, and the signed-in doctor
- * with a labelled "Sign out". The active item is filled primary and marked
+ * with a labelled "Sign out" below the name (owner decision, 23 Nov 2026;
+ * Stitch puts it beside the name). The active item is filled primary and marked
  * aria-current="page". Names arrive formatted (formatDoctorName); a missing
  * specialty hides its line.
  */
@@ -78,8 +79,8 @@ export function Sidebar({ items, doctor, onSignOut, logoSrc }: SidebarProps) {
           </ul>
         </nav>
       </div>
-      <div className="flex items-center justify-between gap-xs border-t border-divider pt-md">
-        <div className="flex min-w-none items-center gap-sm">
+      <div className="flex flex-col items-start gap-xs border-t border-divider pt-md">
+        <div className="flex w-full min-w-none items-center gap-sm">
           <Avatar
             size="sm"
             label={doctor.name ?? 'Signed-in doctor'}
@@ -98,7 +99,7 @@ export function Sidebar({ items, doctor, onSignOut, logoSrc }: SidebarProps) {
         <button
           type="button"
           onClick={onSignOut}
-          className="flex min-h-touch shrink-0 items-center gap-2xs rounded-lg px-xs text-label-md text-secondary hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
+          className="-ml-xs flex min-h-touch items-center gap-2xs rounded-lg px-xs text-label-md text-secondary hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
         >
           <LogOut aria-hidden className="size-icon-sm" />
           Sign out

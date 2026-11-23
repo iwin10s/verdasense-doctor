@@ -961,3 +961,25 @@ added to .gitignore. Open for the owner: check the doctors row; built-in
 email limits (own SMTP is an Auth-settings change, ask-first); /update-
 password page; deno.lock and AGENTS.md (untracked, tool-generated).
 Counts: lint 0/0 · typecheck clean · tests 718/718 (57 files).
+
+## 2026-11-23 · /update-password, decision 41, Sign out below the name · FIX → APPROVE
+
+Owner (chat): build the update-password page; cancelled appointments out
+of Upcoming (chose "Hide from Upcoming"); Sign out below the name; no
+profile page.
+- /update-password (decision 43): code exchanged once, removed from the
+  URL; form (≥ 8 characters, confirm must match) → "Password updated";
+  expired/used link → "This link has expired" + "Send a new link". Session
+  repository: beginPasswordUpdate, updatePassword (Supabase + sample).
+  Wording proposed.
+- Decision 41: cancelled never in Upcoming; in Past once its day passed;
+  a live cancel keeps an open panel open.
+- Decision 42: no profile page. Sidebar: Sign out below the name (§11
+  owner decision).
+- Fidelity: docs/fidelity/auth-update-password{,-expired,-done,-1024}.png,
+  sidebar-sign-out.png; differences in auth.md #9–14, sidebar.md #1–3.
+- Round 1 FIX: architecture §7.1 FR_DAP_03 row didn't mention decision 41.
+  Round 2 APPROVE. Design-doc edits uncommitted for the owner.
+Owner to do: add `<site>/update-password` to Auth → Redirect URLs; open
+reset links in the same browser that requested them (PKCE).
+Counts: lint 0/0 · typecheck clean · tests 726/726 (58 files).
