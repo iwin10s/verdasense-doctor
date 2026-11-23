@@ -177,16 +177,45 @@ describe('Supabase repositories (mocked client)', () => {
     expect(doctor.raw.auth.signOut).not.toHaveBeenCalled();
   });
 
-  it('password reset: links to /update-password; resolves for unknown addresses; network fails', async () => {
+  it('sign-in: only wrong credentials say "incorrect"; other errors show the failure banner', async () => {
+    for (const error of [
+      { status: 400, code: 'email_not_confirmed', message: 'Email not confirmed' },
+      { status: 401, message: 'Invalid API key' },
+      { status: 429, code: 'over_request_rate_limit', message: 'Rate limit' },
+    ]) {
+      const { client, raw } = fakeClient(() => ok(null));
+      raw.auth.signInWithPassword.mockResolvedValueOnce({ data: {}, error } as never);
+      await expect(
+        supabaseRepositories(client).session.signIn('a@example.test', 'x'),
+      ).rejects.toMatchObject({ kind: 'Unexpected' });
+    }
+    const old = fakeClient(() => ok(null));
+    old.raw.auth.signInWithPassword.mockResolvedValueOnce({
+      data: {},
+      error: { status: 400, message: 'Invalid login credentials' },
+    } as never);
+    await expect(
+      supabaseRepositories(old.client).session.signIn('a@example.test', 'x'),
+    ).rejects.toMatchObject({ kind: 'InvalidCredentials' });
+  });
+
+  it('password reset: links to /update-password; a failure (rate limit) is not hidden', async () => {
     const { client, raw } = fakeClient(() => ok(null));
     const repos = supabaseRepositories(client, { siteUrl: 'https://clinic.example.test' });
-    raw.auth.resetPasswordForEmail.mockResolvedValueOnce({
-      data: null,
-      error: { status: 400, message: 'User not found' },
-    } as never);
     await expect(repos.session.requestPasswordReset('x@example.test')).resolves.toBeUndefined();
     expect(raw.auth.resetPasswordForEmail).toHaveBeenCalledWith('x@example.test', {
       redirectTo: 'https://clinic.example.test/update-password',
+    });
+    raw.auth.resetPasswordForEmail.mockResolvedValueOnce({
+      data: null,
+      error: {
+        status: 429,
+        code: 'over_email_send_rate_limit',
+        message: 'Email rate limit exceeded',
+      },
+    } as never);
+    await expect(repos.session.requestPasswordReset('x@example.test')).rejects.toMatchObject({
+      kind: 'Unexpected',
     });
     raw.auth.resetPasswordForEmail.mockRejectedValueOnce(new TypeError('fetch failed'));
     await expect(repos.session.requestPasswordReset('x@example.test')).rejects.toMatchObject({

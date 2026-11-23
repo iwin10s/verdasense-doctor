@@ -14,3 +14,6 @@ next-env.d.ts
 /.next-sandbox/
 /.next-e2e/
 /.next-e2e-dev/
+
+# Supabase CLI state (linked project); never committed
+supabase/.temp/

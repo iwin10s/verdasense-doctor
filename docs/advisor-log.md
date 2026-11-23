@@ -947,3 +947,17 @@ production build OK, check:bundle OK.
 - e2e (owner, 23 Nov, .env.local with DATA_SOURCE=supabase): **38 passed**
   (26.0s), including all 12 Appointments specs on Chromium and WebKit. The
   earlier "36" is resolved; no failures.
+
+## 2026-11-23 · Fix: show real sign-in and reset errors · APPROVE
+
+Owner on DATA_SOURCE=supabase: doctor sign-in said "Incorrect email or
+password"; Forgot password sent no email. Cause in step 3 code: every
+non-network sign-in error became InvalidCredentials, and reset errors were
+swallowed. Now InvalidCredentials only for Supabase's invalid_credentials;
+other errors show the existing "Couldn't sign in" / "Couldn't send the
+link" banners. FR_DAU_03/04 unchanged (non-doctors still "incorrect";
+Supabase answers alike for unknown emails). supabase/.temp/ (CLI state)
+added to .gitignore. Open for the owner: check the doctors row; built-in
+email limits (own SMTP is an Auth-settings change, ask-first); /update-
+password page; deno.lock and AGENTS.md (untracked, tool-generated).
+Counts: lint 0/0 · typecheck clean · tests 718/718 (57 files).

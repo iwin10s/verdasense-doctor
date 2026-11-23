@@ -53,6 +53,12 @@ export const layerPaths = (userId: string, imageName: string) => ({
   tissueMap: `${userId}/tissue_classification/${imageName}_tissue.webp`,
 });
 
+/** Supabase Auth's "wrong email or password" (code, or the older message). */
+const isInvalidCredentials = (error: unknown) => {
+  const e = error as { code?: string; message?: string };
+  return e.code === 'invalid_credentials' || /invalid login credentials/i.test(e.message ?? '');
+};
+
 export interface SupabaseOptions {
   /** Where the password-reset email links to (`<site>/update-password`). */
   siteUrl?: string;
@@ -213,9 +219,13 @@ export function supabaseRepositories(
           throw toDataError(thrown);
         }
         if (result.error) {
+          // Wrong password and unknown email look the same to Supabase and
+          // here (FR_DAU_03). Anything else (unconfirmed email, a bad key,
+          // rate limit, server error) is not "incorrect": it shows the
+          // "Couldn't sign in" banner instead of hiding the cause.
+          if (isInvalidCredentials(result.error)) throw new DataError('InvalidCredentials');
           const kind = toDataError(result.error).kind;
-          // Wrong password and unknown email look the same (FR_DAU_03).
-          throw new DataError(kind === 'Network' ? 'Network' : 'InvalidCredentials');
+          throw new DataError(kind === 'Network' ? 'Network' : 'Unexpected');
         }
         // A patient account never gets a dashboard session; the message is
         // the same as a wrong password, so it reveals nothing.
@@ -236,9 +246,14 @@ export function supabaseRepositories(
         } catch (thrown) {
           throw toDataError(thrown);
         }
-        // Resolve for any address (FR_DAU_04); only a network failure shows.
-        if (result.error && toDataError(result.error).kind === 'Network')
-          throw new DataError('Network');
+        // Supabase answers the same for known and unknown addresses, so an
+        // error here is never "no such doctor" (FR_DAU_04 holds); it is a
+        // real failure (rate limit, email settings, network) and shows the
+        // "Couldn't send the link" banner rather than a false "Check your email".
+        if (result.error) {
+          const kind = toDataError(result.error).kind;
+          throw new DataError(kind === 'Network' ? 'Network' : 'Unexpected');
+        }
       },
       async signOut() {
         await client.auth.signOut();
