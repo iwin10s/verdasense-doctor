@@ -39,7 +39,7 @@ describe('recommendation snapshots → card state', () => {
 
 describe('sample notes: one per check', () => {
   it('save inserts a note by the signed-in doctor, then a second save updates it (author kept)', async () => {
-    const repos = sampleRepositories(createSampleStore(NOW));
+    const repos = sampleRepositories(createSampleStore(NOW, { latencyMs: 0 }));
     const created = await repos.notes.save({
       patientId: 'p-daniel',
       checkId: 'S2-3',
@@ -66,7 +66,7 @@ describe('sample notes: one per check', () => {
     expect(mine).toHaveLength(1);
   });
   it("editing another doctor's note keeps the author and stamps the editor (N1)", async () => {
-    const repos = sampleRepositories(createSampleStore(NOW));
+    const repos = sampleRepositories(createSampleStore(NOW, { latencyMs: 0 }));
     const n = await repos.notes.save({ patientId: 'p-farid', checkId: 'S6-5', body: 'Updated.' });
     expect(n).toMatchObject({ doctorId: 'd-ben', updatedBy: 'd-aria' });
   });

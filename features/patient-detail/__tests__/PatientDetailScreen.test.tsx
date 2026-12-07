@@ -63,7 +63,7 @@ vi.mock('@/data/source', () => ({
 function renderScreen(patientId: string, { search = '', scenario = 'normal' } = {}) {
   nav.state.search = search;
   window.history.replaceState(null, '', scenario === 'normal' ? '/' : `/?sample=${scenario}`);
-  store.current = createSampleStore(NOW);
+  store.current = createSampleStore(NOW, { latencyMs: 0 });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>

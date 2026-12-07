@@ -20,7 +20,7 @@ const repo = vi.hoisted(() => ({
 }));
 vi.mock('@/data/source', () => ({
   repositories: async () => {
-    const repos = sampleRepositories(createSampleStore(NOW));
+    const repos = sampleRepositories(createSampleStore(NOW, { latencyMs: 0 }));
     return {
       ...repos,
       session: { ...repos.session, beginPasswordUpdate: repo.begin, updatePassword: repo.update },

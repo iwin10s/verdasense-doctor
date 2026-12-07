@@ -30,7 +30,7 @@ function renderScreen({ search = '', scenario = 'normal' } = {}) {
     '',
     scenario === 'normal' ? '/patients' : `/patients?sample=${scenario}`,
   );
-  store.current = createSampleStore(NOW);
+  store.current = createSampleStore(NOW, { latencyMs: 0 });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>

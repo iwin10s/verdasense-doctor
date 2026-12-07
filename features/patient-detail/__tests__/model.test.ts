@@ -10,7 +10,7 @@ import {
 import { NOW } from '@/tests/fixtures/scenarios';
 
 async function patient(id: string) {
-  const repos = sampleRepositories(createSampleStore(NOW));
+  const repos = sampleRepositories(createSampleStore(NOW, { latencyMs: 0 }));
   const [checks, notes, doctors] = await Promise.all([
     repos.checks.listForPatient(id),
     repos.notes.listForPatient(id),

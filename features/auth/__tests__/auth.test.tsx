@@ -17,7 +17,7 @@ const store = vi.hoisted(() => ({ current: null as ReturnType<typeof createSampl
 vi.mock('@/data/source', () => ({ repositories: async () => sampleRepositories(store.current!) }));
 
 beforeEach(() => {
-  store.current = createSampleStore(NOW);
+  store.current = createSampleStore(NOW, { latencyMs: 0 });
   window.history.replaceState(null, '', '/');
 });
 afterEach(() => vi.clearAllMocks());

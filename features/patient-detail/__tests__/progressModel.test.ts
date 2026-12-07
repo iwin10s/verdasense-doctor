@@ -11,7 +11,7 @@ const NB = ' ';
 const d = (s: string) => s.replace(/ /g, NB);
 
 async function site(patient: string, index = 0) {
-  const repos = sampleRepositories(createSampleStore(NOW));
+  const repos = sampleRepositories(createSampleStore(NOW, { latencyMs: 0 }));
   return sitesOf(await repos.checks.listForPatient(patient))[index]!;
 }
 
@@ -80,7 +80,7 @@ describe('Progress model (sample = §13 scenarios on shifted timelines)', () => 
     expect(progressSummary(await site('p-kumar'), NOW).area).toBe(`approx. 11,440${NB}px²`);
   });
   it('two checks on the same day: one date, not a range', async () => {
-    const store = createSampleStore(NOW);
+    const store = createSampleStore(NOW, { latencyMs: 0 });
     fireSampleCheck(store, new Date(NOW.getTime() + 3600_000));
     const s = sitesOf(await sampleRepositories(store).checks.listForPatient('p-lim'))[0]!;
     expect(progressSummary(s, NOW).dateRange).toBe(d('20 Nov 2026'));

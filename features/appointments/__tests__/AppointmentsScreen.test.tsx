@@ -44,15 +44,16 @@ vi.mock('@/data/source', () => ({ repositories: async () => sampleRepositories(s
 function renderScreen({ search = '', scenario = 'normal' } = {}) {
   nav.state.search = search;
   window.history.replaceState(null, '', scenario === 'normal' ? '/' : `/?sample=${scenario}`);
-  store.current = createSampleStore(NOW);
+  store.current = createSampleStore(NOW, { latencyMs: 0 });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={client}>
       <ToastProvider>
         <AppointmentsScreen />
       </ToastProvider>
     </QueryClientProvider>,
   );
+  return { ...view, client };
 }
 const table = () => screen.getByRole('table', { name: 'Appointments' });
 const textOf = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ');
@@ -142,9 +143,10 @@ describe('Appointments (FR_DAP_01–05)', () => {
     expect(screen.queryByText('Not found in Google Calendar')).toBeNull();
   });
   it('empty and error states', async () => {
-    const { unmount } = renderScreen({ scenario: 'empty' });
+    const { unmount, client } = renderScreen({ scenario: 'empty' });
     expect(await screen.findByText('No upcoming appointments')).toBeInTheDocument();
-    await new Promise((r) => setTimeout(r, 400)); // the calendar part has answered too
+    // The calendar part has answered too: no query is still fetching.
+    await waitFor(() => expect(client.isFetching()).toBe(0));
     expect(screen.getByText('No upcoming appointments')).toBeInTheDocument();
     expect(screen.queryByRole('table')).toBeNull();
     unmount();

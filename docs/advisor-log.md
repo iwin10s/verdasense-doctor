@@ -1076,3 +1076,18 @@ clean · `playwright test --list` 162 (was 38).
 - Checks: lint 0/0, tsc clean, unit 727/727, prettier clean, `--list` 166 (notes.spec webkit: 6).
 - Owner (7 Dec): notes.spec on WebKit 18/18 (--repeat-each=3); full suite 166/166. Notes tab checked
   by eye at 1024 and 1280 (screenshot not saved). Committed locally in six commits; not pushed.
+
+## 2026-12-07 · Stage 7 · Unit-test timing: sample latency and fixed sleeps · APPROVE
+
+- Cause of the 5 s timeouts under load: the sample repos' real 350 ms delay per call (4–5 calls per
+  screen test), a 400 ms fixed sleep (AppointmentsScreen), and a cold `@playwright/test` import inside
+  a devRoutes test. Rendering was not the cost.
+- Changes: `createSampleStore(now, { latencyMs })`, default SAMPLE_LATENCY_MS = 350 (dev server and e2e
+  via sharedStore, unchanged; `?sample=loading` unchanged); unit tests pass 0. The empty-state test waits
+  for `client.isFetching() === 0`; devRoutes imports playwright.config statically. Fake timers for drafts
+  skipped (draft test 483 ms, not tight). No worker cap, no global timeout change.
+- Timings (max ms, before 3 runs → after 3 runs / 1 run alongside the sandbox build): suite 27 s → 6.5 s
+  (9.4 s loaded); saving clears the draft 1528 → 483/483; live cancel 1456 → 80/117; live update
+  1442 → 80/87; FR_REC_03 1209 → 242/226; FR_REC_05 1179 → 177/165; empty/error 1131 → 35/30;
+  devRoutes webServers 410 → 0/0. Slowest now: eslintLayers (real ESLint), 1151 / 1812 loaded.
+- Checks: lint 0/0, tsc clean, unit 727/727 on all 4 runs, prettier clean.

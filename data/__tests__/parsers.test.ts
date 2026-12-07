@@ -97,6 +97,6 @@ describe('clock (architecture §2.2)', () => {
   it('sample repositories tell the time from their store', async () => {
     const { createSampleStore, sampleRepositories } = await import('@/data/sample/repositories');
     const at = new Date('2026-11-20T01:00:00Z');
-    expect(sampleRepositories(createSampleStore(at)).clock.now()).toBe(at);
+    expect(sampleRepositories(createSampleStore(at, { latencyMs: 0 })).clock.now()).toBe(at);
   });
 });

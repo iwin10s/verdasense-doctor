@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('@/data/source', () => ({
-  repositories: async () => sampleRepositories(createSampleStore(NOW)),
+  repositories: async () => sampleRepositories(createSampleStore(NOW, { latencyMs: 0 })),
 }));
 
 afterEach(() => {

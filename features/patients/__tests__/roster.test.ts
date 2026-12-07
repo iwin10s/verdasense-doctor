@@ -3,7 +3,7 @@ import { buildRoster, pageOf, type RosterRow, searchRoster } from '@/features/pa
 import { NOW } from '@/tests/fixtures/scenarios';
 
 async function sampleRoster(): Promise<RosterRow[]> {
-  const repos = sampleRepositories(createSampleStore(NOW));
+  const repos = sampleRepositories(createSampleStore(NOW, { latencyMs: 0 }));
   const [patients, checks, notes] = await Promise.all([
     repos.patients.list(),
     repos.checks.listForClinic(),

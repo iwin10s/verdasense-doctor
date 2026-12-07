@@ -8,6 +8,9 @@ import {
 } from 'next/constants';
 
 import nextConfig from '@/next.config';
+// Loaded with the file, not inside a test: it pulls in @playwright/test, which
+// is slow to load cold and would count against the test's 5 s limit.
+import playwrightConfig from '@/playwright.config';
 
 // The dev-only rule (architecture §8): /dev routes exist on the dev server only.
 describe('dev-only routes never ship', () => {
@@ -50,8 +53,8 @@ describe('dev-only routes never ship', () => {
 });
 
 describe('e2e servers use their own build folders', () => {
-  it('playwright webServers set NEXT_DIST_DIR to .next-e2e and .next-e2e-dev', async () => {
-    const { default: config } = await import('@/playwright.config');
+  it('playwright webServers set NEXT_DIST_DIR to .next-e2e and .next-e2e-dev', () => {
+    const config = playwrightConfig;
     const servers = Array.isArray(config.webServer) ? config.webServer : [config.webServer!];
     expect(servers.map((s) => s.env?.NEXT_DIST_DIR)).toEqual(['.next-e2e', '.next-e2e-dev']);
   });

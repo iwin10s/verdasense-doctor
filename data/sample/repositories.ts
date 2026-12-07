@@ -29,13 +29,16 @@ import { parseDoctorRow } from '@/data/session';
 import type { Repositories } from '@/data/source';
 import { DataError } from '@/data/types';
 
-const LATENCY_MS = 350;
+/** The sample answer delay, so the dev server and e2e show loading states. */
+export const SAMPLE_LATENCY_MS = 350;
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Plays the URL scenario: delay, fail, or never finish (loading). */
-async function respond<T>(value: () => T, emptyValue: T): Promise<T> {
+async function respond<T>(store: SampleStore, value: () => T, emptyValue: T): Promise<T> {
   const scenario = currentScenario();
   if (scenario === 'loading') return new Promise<T>(() => {});
-  await new Promise((r) => setTimeout(r, LATENCY_MS));
+  await pause(store.latencyMs);
   if (scenario === 'error') throw new DataError('Network');
   return scenario === 'empty' ? emptyValue : value();
 }
@@ -50,11 +53,17 @@ export interface SampleStore {
   appointments: AppointmentRow[];
   calendarEvents: CalendarEventRow[];
   liveCount: number;
+  /** Delay before each answer: SAMPLE_LATENCY_MS by default; unit tests pass 0. */
+  latencyMs: number;
 }
 
-export function createSampleStore(now: Date = new Date()): SampleStore {
+export function createSampleStore(
+  now: Date = new Date(),
+  { latencyMs = SAMPLE_LATENCY_MS }: { latencyMs?: number } = {},
+): SampleStore {
   return {
     now,
+    latencyMs,
     wounds: sampleWounds(now),
     notes: sampleNotes(now),
     signedIn: SAMPLE_SIGNED_IN,
@@ -78,24 +87,24 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
   };
   return {
     patients: {
-      list: () => respond(patients, []),
+      list: () => respond(store, patients, []),
       get: async (id) => {
-        const p = await respond(() => findPatient(id), null);
+        const p = await respond(store, () => findPatient(id), null);
         if (!p) throw new DataError('NotFound');
         return p;
       },
     },
     checks: {
-      listForClinic: () => respond(() => store.wounds.map(parseWoundRow), []),
+      listForClinic: () => respond(store, () => store.wounds.map(parseWoundRow), []),
       listForPatient: (id) =>
-        respond(() => store.wounds.filter((w) => w.user_id === id).map(parseWoundRow), []),
+        respond(store, () => store.wounds.filter((w) => w.user_id === id).map(parseWoundRow), []),
     },
     notes: {
-      listForClinic: () => respond(() => store.notes.map(parseNoteRow), []),
+      listForClinic: () => respond(store, () => store.notes.map(parseNoteRow), []),
       listForPatient: (id) =>
-        respond(() => store.notes.filter((n) => n.patient_id === id).map(parseNoteRow), []),
+        respond(store, () => store.notes.filter((n) => n.patient_id === id).map(parseNoteRow), []),
       save: async ({ patientId, checkId, body }) => {
-        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        await pause(store.latencyMs);
         if (currentScenario() === 'save-error') throw new DataError('Network');
         const at = store.now.toISOString();
         const existing = store.notes.find((n) => String(n.wound_id) === checkId);
@@ -125,7 +134,7 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
       currentDoctor: async () =>
         parseDoctorRow(SAMPLE_DOCTORS.find((d) => d.user_id === store.signedIn)),
       signIn: async (email, password) => {
-        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        await pause(store.latencyMs);
         if (currentScenario() === 'error') throw new DataError('Network');
         const doctorIds = new Set(SAMPLE_DOCTORS.map((d) => d.user_id));
         const user = SAMPLE_USERS.find(
@@ -135,16 +144,16 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
         store.signedIn = user.user_id;
       },
       requestPasswordReset: async () => {
-        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        await pause(store.latencyMs);
         if (currentScenario() === 'error') throw new DataError('Network');
       },
       signOut: async () => {},
       beginPasswordUpdate: async () => {
-        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        await pause(store.latencyMs);
         return currentScenario() !== 'link-expired';
       },
       updatePassword: async () => {
-        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        await pause(store.latencyMs);
         if (currentScenario() === 'error') throw new DataError('Network');
       },
     },
@@ -154,6 +163,7 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
     recommendations: {
       latestForCheck: (checkId) =>
         respond(
+          store,
           () =>
             parseSnapshotRow(
               SAMPLE_RECOMMENDATIONS[checkId.slice(0, checkId.lastIndexOf('-'))] ?? null,
@@ -162,11 +172,11 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
         ),
     },
     appointments: {
-      listForClinic: () => respond(() => store.appointments.map(parseAppointmentRow), []),
+      listForClinic: () => respond(store, () => store.appointments.map(parseAppointmentRow), []),
     },
     calendar: {
       listClinicEvents: async (from, to) => {
-        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        await pause(store.latencyMs);
         if (currentScenario() === 'calendar-error') throw new DataError('Network');
         if (currentScenario() === 'empty') return []; // an empty clinic has an empty calendar
         const inRange = (e: CalendarEventRow) => {
