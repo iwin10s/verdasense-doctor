@@ -368,7 +368,7 @@ describe('Patient detail · Notes tab', () => {
     expect(textOf(noteCard())).toContain('Keep the foam dressing; change it daily.');
     expect(textOf(noteCard())).toContain('The patient can see this note in their app.');
     expect(textOf(noteCard())).toContain('Signed by Dr. Aria');
-    expect(textOf(noteCard())).toContain('Last edited 19 Nov 2026, 10:00 AM');
+    expect(textOf(noteCard())).toContain('Edited by Dr. Ben, 19 Nov 2026, 10:00 AM');
     expect(within(previous()).getAllByRole('article')).toHaveLength(2);
     expect(textOf(previous())).toContain('2 notes');
     expect(textOf(previous())).not.toMatch(/Single check note/);
@@ -388,7 +388,7 @@ describe('Patient detail · Notes tab', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Checks' }));
     await waitFor(() => expect(textOf(selectedRow())).toContain('Note added · Dr. Aria'));
   });
-  it('edit the saved note (FR_REC_05): Edit opens it, Cancel returns, Save stamps "Last edited"', async () => {
+  it('edit the saved note (FR_REC_05): Edit opens it, Cancel returns, Save stamps "Edited by"', async () => {
     renderScreen('p-priya', { search: 'tab=notes' });
     await userEvent.click(await screen.findByRole('button', { name: 'Edit note' }));
     const box = screen.getByRole('textbox', { name: 'Note for the patient' });
@@ -400,7 +400,7 @@ describe('Patient detail · Notes tab', () => {
     await userEvent.clear(again);
     await userEvent.type(again, 'Better this week.');
     await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
-    await waitFor(() => expect(textOf(noteCard())).toContain('Last edited'));
+    await waitFor(() => expect(textOf(noteCard())).toMatch(/Edited by Dr\. Aria, /));
     expect(textOf(noteCard())).toContain('Better this week.');
     expect(screen.queryByRole('textbox', { name: 'Note for the patient' })).toBeNull();
   });

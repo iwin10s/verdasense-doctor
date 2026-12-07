@@ -73,7 +73,9 @@ export const detailCopy = {
       `Only 1 note can be saved per check. Saving attaches this note to the ${date} check.`,
     willSee: 'The patient will see this note in their app.',
     canSee: 'The patient can see this note in their app.',
-    lastEdited: (at: string) => `Last edited ${at}`,
+    /** Plan §4.4: "Edited by Dr. <editor>, <date>"; the name hides when missing. */
+    editedBy: (name: string | null, at: string) =>
+      name ? `Edited by ${name}, ${at}` : `Edited ${at}`,
     savedAt: (at: string) => `Saved ${at}`,
     edit: 'Edit',
     editNote: 'Edit note',

@@ -221,7 +221,9 @@ export function ClinicalNoteCard({
                 )}
               </span>
               <span className="shrink-0 text-label-sm whitespace-nowrap">
-                {note.editedBy ? copy.lastEdited(note.lastSaved) : copy.savedAt(note.lastSaved)}
+                {note.editedAt
+                  ? copy.editedBy(note.editedBy, note.lastSaved)
+                  : copy.savedAt(note.lastSaved)}
               </span>
             </div>
           </div>
