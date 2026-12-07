@@ -1217,3 +1217,16 @@ clean · `playwright test --list` 162 (was 38).
 - .gitignore: `/deno.lock` (Deno remote-module lock for supabase/functions; nothing reads it).
 - AGENTS.md (Next.js 16 `next dev` block) and .env.example left untracked: owner's call.
 - Checks: lint 0/0, typecheck clean, unit 727/727.
+
+## 2026-12-07 · Stage 7 · Test sheet mapping (job 2) · round 1 FIX
+
+- docs/test-sheet-doctor-dashboard.md: 29 FRs + NFR-01–04 → spec › test → 7 Dec results
+  (e2e 166/166, unit 727/727, access 12/12); FR_DAU_01–05 unit only, e2e planned (job 3).
+- Findings: two titles shortened with "…"; four §7.1 safeguards missing; FR_PAT_03 component and
+  FR_DAP_05 unit tests missing; FR_DAP_04 live-cancel component test not cited; FR_WMO_02
+  describe › test references merged. All fixed. "T.I.M.E. values on Notes": no test exists (the
+  website shows no T.I.M.E. values); marked as a gap for the owner.
+- Checks: lint 0/0, typecheck clean, unit 727/727, prettier clean.
+- Round 2 FIX: banned-text row missed "Booked" (plan §3 decision 28.1) and the second test title
+  ("no banned text: <name>, every tab and wound site"). Fixed.
+- Round 3: APPROVE (lint 0/0, typecheck clean, unit 727/727). Committed.
