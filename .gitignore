@@ -25,3 +25,6 @@ tests/access/supabase/.branches/
 tests/access/supabase/migrations/
 tests/access/supabase/functions/
 tests/access/dumps/
+
+# Deno's lock file, written when supabase/functions is checked or served locally
+/deno.lock

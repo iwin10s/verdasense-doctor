@@ -1211,3 +1211,9 @@ clean · `playwright test --list` 162 (was 38).
   password values; no hosted project URL. Emails: author metadata; docs/fidelity/auth.md:30 quotes
   the Stitch mockup's replaced address.
 - Checks: lint 0/0, typecheck clean, unit 727/727.
+
+## 2026-12-07 · Housekeeping 1/3 · ignore deno.lock · APPROVE
+
+- .gitignore: `/deno.lock` (Deno remote-module lock for supabase/functions; nothing reads it).
+- AGENTS.md (Next.js 16 `next dev` block) and .env.example left untracked: owner's call.
+- Checks: lint 0/0, typecheck clean, unit 727/727.
