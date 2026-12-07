@@ -249,7 +249,7 @@ for (const g of prodOnly) lines.push(`- **production only:** ${g}`);
 const storageRawPath = path.join(root, 'tests/access/dumps/storage_raw.sql');
 const info = grants(
   live + (existsSync(storageRawPath) ? '\n' + readFileSync(storageRawPath, 'utf8') : ''),
-  INFO_TABLES,
+  { tables: INFO_TABLES },
 );
 lines.push(
   '',

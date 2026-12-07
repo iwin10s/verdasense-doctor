@@ -1197,3 +1197,17 @@ clean · `playwright test --list` 162 (was 38).
   insert seen AND nothing of B's), now also requiring readiness: stricter. New failure text "postgres_changes <reason>" if not ready.
 - Checks: lint 0/0, typecheck clean, unit 727/727, node --check OK. Verdict: APPROVE. Diagnostic rows (image_url 'diag…') were
   inserted into the local DB; the owner's db reset clears them.
+
+## 2026-12-07 · Stage 7 · Access checks wrap-up · APPROVE
+
+- Owner: 12/12 (plus 6c, 10b); repo is private; commit the fixture and the results, no push.
+- Fix: drift-report's info-grants call still passed INFO_TABLES positionally after f02c038's
+  options signature, so the section listed doctors / doctor_notes; now `{ tables: INFO_TABLES }`
+  (section lists appointments, objects, users, wounds; total unaffected, 0).
+- Content check before committing: base_schema.sql (852 lines, read in full) and
+  storage_policies.sql (4 storage.objects policies): schema only; no data rows, secrets, URLs or
+  emails (the one `insert` is handle_new_user's body). access-checks.md / access-drift.md: no hits.
+- History scan (owner asked, report only): no .env or key files ever committed; no key, token or
+  password values; no hosted project URL. Emails: author metadata; docs/fidelity/auth.md:30 quotes
+  the Stitch mockup's replaced address.
+- Checks: lint 0/0, typecheck clean, unit 727/727.
