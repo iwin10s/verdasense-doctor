@@ -13,6 +13,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { LIVE_PUBLICATION, LIVE_PUBLICATION_SOURCE } from './livePublication.mjs';
+
 const root = path.resolve(import.meta.dirname, '../..');
 const TABLES = ['doctor_notes', 'doctors', 'wounds', 'appointments', 'users', 'objects'];
 const GRANT_TABLES = ['doctors', 'doctor_notes'];
@@ -39,6 +41,8 @@ const norm = (expr) =>
   (expr ?? '')
     .toLowerCase()
     .replace(/"/g, '')
+    // Postgres stores `x in (a, b)` as `x = ANY (ARRAY[a, b])`.
+    .replace(/=\s*any\s*\(\s*array\s*\[([^\]]*)\]\s*\)/g, ' in ($1)')
     .replace(/\s+as\s+[a-z_]+/g, '')
     .replace(/::[a-z_ ]+(\[\])?/g, '')
     .replace(/\bpublic\./g, '')
@@ -205,19 +209,27 @@ lines.push(
 if (!info.size) lines.push('None found in the dump.');
 for (const g of [...info].sort()) lines.push(`- ${g.includes('· anon') ? '**' + g + '**' : g}`);
 
-const lpub = publication(live);
+// The dump has no publication membership; use the hosted query's list then.
+const dumped = publication(live);
+const lpub = dumped.size ? dumped : new Set(LIVE_PUBLICATION);
 const rpub = publication(repo);
 lines.push('', '## Realtime publication (supabase_realtime)', '');
-if (!lpub.size) lines.push('- The live dump has no publication statements: not compared.');
-else {
-  const tables = [...new Set([...lpub, ...rpub])].sort();
-  for (const t of tables)
-    lines.push(
-      `- ${t}: ${lpub.has(t) ? 'live' : '**not live**'} / ${rpub.has(t) ? 'in 0004' : 'not in 0004'}`,
-    );
+lines.push(
+  dumped.size
+    ? 'Live = the publication statements in the dump.'
+    : `Live = the ${LIVE_PUBLICATION_SOURCE} (the dump has no publication statements).`,
+  '',
+);
+let pubDiffs = 0;
+for (const t of [...new Set([...lpub, ...rpub])].sort()) {
+  const same = lpub.has(t) === rpub.has(t);
+  if (!same) pubDiffs++;
+  lines.push(
+    `- ${t}: ${lpub.has(t) ? 'live' : '**not live**'} / ${rpub.has(t) ? 'in 0004' : '**not in 0004**'}`,
+  );
 }
 
-const total = policyDiffs + onlyLive.length + onlyRepo.length;
+const total = policyDiffs + onlyLive.length + onlyRepo.length + pubDiffs;
 lines.push('', `**Differences to review: ${total}**`, '');
 writeFileSync(path.join(root, 'docs/access-drift.md'), lines.join('\n'));
 console.log(`docs/access-drift.md written: ${total} difference(s) to review.`);
