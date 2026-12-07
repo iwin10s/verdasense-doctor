@@ -983,3 +983,96 @@ profile page.
 Owner to do: add `<site>/update-password` to Auth → Redirect URLs; open
 reset links in the same browser that requested them (PKCE).
 Counts: lint 0/0 · typecheck clean · tests 726/726 (58 files).
+
+## 2026-12-06 · Stage 7 · Sample-data e2e specs · FIX → APPROVE
+
+Owner (chat): e2e specs on DATA_SOURCE=sample for Patients (FR_PAT_01–04),
+Checks (FR_WMO_01, 03, 04, 05), Progress (FR_HEA_02, 04, 05), Notes
+(FR_REC_01, 03, 05), the banned-text scan (with "Booked") and NFR-03; check
+FR_DAP_04; no Supabase, patient-app or config changes.
+- New: tests/e2e/{sampleServer.ts, patients, checks, progress, notes,
+  banned-text, error-states}.spec.ts. Each spec sets `test.use({ baseURL:
+  'http://localhost:3101' })` (the sample dev server the config already
+  starts), so the chromium / webkit projects run it there. No config change;
+  the config comment "chromium/webkit = production build" now holds only
+  for the older specs (widening DEV_SERVER is cleaner; needs the owner's OK).
+- FR_DAP_04: already covered by appointments.spec.ts (new booking). The
+  cancel / update Toasts (decision 40) have no e2e test: `fire=appointment`
+  only adds a booking.
+- Banned-text: 31 page states + every patient × tab × wound site,
+  case-sensitive, text-transform removed before reading innerText.
+- Round 1 FIX: "9 patients" also matched the pagination line (exact match
+  now); timeline areas read from the whole item ran the year into the
+  area (area span only now); test names must start with the requirement
+  ID (§7), now done. Round 2 APPROVE.
+- e2e NOT run: in the sandbox the web server failed (EPERM on .env;
+  Turbopack "unable to start FSEvent stream"). Not committed until the
+  owner's run shows them passing.
+Owner to do: `! rm -rf .next .next-e2e .next-e2e-dev .next-sandbox`, then
+`npm run test:e2e` (expect 162 = 38 existing + 62 new per browser).
+Counts: lint 0/0 · typecheck clean · unit 726/726 (58 files) · prettier
+clean · `playwright test --list` 162 (was 38).
+
+## 2026-12-07 · Stage 7 · FR_PAT_02 fix, "Edited by" on the note card, FR_HEA_03 · ASK_OWNER
+
+- Owner e2e run: 160/162 passed; FR_PAT_02 failed on both browsers (two "Clear search" buttons, strict mode).
+- Changes: FR_PAT_02 scopes the no-match button to its status region and also clicks the field's ✕;
+  ClinicalNoteCard shows "Edited by Dr. <editor>, <date>" (plan §4.4 line 413, owner-approved; name
+  hidden when missing); notes.spec :117/:139 assert the editor; new FR_HEA_03 test in progress.spec
+  (S1/S2/S6 "Change since <baseline>: arrow + word"; S4/S5/S7/S8 "Change since first check: —");
+  playwright.config.ts comment only.
+- Checks: lint 0/0, tsc clean, unit 726/726 (58 files), prettier clean, `playwright test --list` 164.
+  E2E not runnable in the sandbox (.env EPERM, Turbopack FSEvent); owner runs it.
+- Verdict ASK_OWNER: (1) uncommitted edits in ~/VerdaSense/supabase/functions/{book-slot,get-slots}
+  and new deno.lock files there; (2) edits to ~/VerdaSense/design/{backlog,release-checklist,todo-2026-11-17}.md.
+  Neither was made by Claude in this step; owner to confirm they're theirs. (3) Notes tab at 1024px with
+  the longer "Edited by" line not yet checked; copy change vs Stitch's "Last edited" has reason plan §4.4.
+- Not committed yet: waiting for the owner's e2e run.
+- Owner (7 Dec): the ~/VerdaSense edge-function logging, deno.lock files and design-doc edits are the
+  owner's own (separate repo and session); left alone and not part of these commits. Findings 1–2 closed.
+
+## 2026-12-07 · Stage 7 · Clear search from the no-match message · APPROVE
+
+- Owner e2e run: 162/164; FR_PAT_02 failed. Chromium: app bug, the no-match "Clear search" left the old
+  text in the box (the remount read `?q=` before router.replace landed). WebKit: the test typed before
+  hydration (openRoster waited only for the server-rendered heading).
+- Fix (owner-approved): PatientsScreen rebuilds the search field empty on that click (`field` state
+  {key, value}); Back/Forward still mounts the box from `?q=`. ✕ path untouched.
+- Tests: the no-match unit test asserts the box is "" (fails without the fix); new test: mounting with
+  q=priya shows it in the box and filters. e2e openRoster waits for the "N patients" count.
+- Checks: lint 0/0, tsc clean, unit 727/727 (58 files), prettier clean. Advisor: 2 of 5 of its vitest
+  runs hit 5 s timeouts in unrelated files (AppointmentsScreen, PatientDetailScreen, devRoutes): flaky
+  under load, to look at before stage 7 closes.
+- Not committed: waiting for the owner's e2e run. Notes tab at 1024px with "Edited by" still to check.
+
+## 2026-12-07 · Stage 7 · Note card footer at 1024px · round 1 FIX
+
+- Owner report: at 1024px (real data) the ClinicalNoteCard footer overflowed ("Saved …" past the
+  card edge; visibility + signed-by squeezed to 3 lines).
+- Fix: footer row `flex flex-wrap items-baseline justify-between gap-x-md gap-y-xs wrap-anywhere`,
+  both spans `min-w-none`, no `whitespace-nowrap`; date stays text-label-sm (12px); DOM order kept.
+- New e2e (notes.spec, 1024×800): saved/edited line inside the card, no sideways scroll.
+- Advisor FIX: (1) sample names "Aria"/"Ben" are too short, so the test likely passes on the old
+  footer; (2) the visibility + signed-by span and the reading order weren't asserted.
+- Changed: the test swaps in a long name with `">` for signer and editor (textContent only), checks
+  both spans' left/right/bottom edges against the card, DOM order and on-screen order (right of or
+  below), card and page scrollWidth.
+- Checks: lint 0/0, tsc clean, unit 727/727, prettier clean, `--list` 166.
+- Round 2: APPROVE, no findings (lint 0/0, tsc clean, unit 727/727, prettier clean, `--list` 166).
+  Not committed: waiting for the owner's e2e run (expect 166).
+
+## 2026-12-07 · Stage 7 · FR_REC_05 WebKit race · APPROVE
+
+- Owner full run (before the footer fix): 163/164; patients spec green on both browsers (Clear search
+  fix and hydration wait confirmed). FR_REC_05 failed on WebKit only.
+- Cause (error-context snapshot): no reload (Toast and the edited note still shown); the page stayed on
+  the 15 Nov check. setParams builds the URL from the last-rendered params, so the Notes click replaced
+  the URL before the check click landed and restored check=S1-2. A test race.
+- Fix (test only): click the 16.8 row, wait for aria-current and ?check=S1-5, then Notes (aria-selected)
+  and N1 on the card before asserting the list. No timeout raised, no assertion loosened.
+- Open for the owner: (a) app: two clicks within one router update can lose the first (setParams reads
+  stale params); (b) vitest 5 s timeout flake under load (advisor saw 726/727 once, "note drafts survive
+  Back/Forward > saving clears the draft").
+- Checks: lint 0/0, tsc clean, unit 727/727, prettier clean, `--list` 166 (notes.spec webkit: 6).
+- Owner (7 Dec): notes.spec on WebKit 18/18 (--repeat-each=3); full suite 166/166. Notes tab checked
+  by eye at 1024 and 1280 (screenshot not saved). Committed locally in six commits; not pushed.
