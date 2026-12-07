@@ -208,19 +208,19 @@ export function ClinicalNoteCard({
             <div className="rounded-lg border border-border bg-surface-subtle p-md">
               <p className="text-body-md whitespace-pre-line text-body">{note.body}</p>
             </div>
-            <div className="flex flex-col justify-between gap-xs text-body-sm text-secondary sm:flex-row sm:items-center">
-              <span>
+            {/* Wraps instead of overflowing: the saved/edited line moves under
+                the signed-by line when both don't fit (1024px, long names). */}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-xs text-body-sm text-secondary wrap-anywhere">
+              <span className="min-w-none">
                 {copy.canSee}
                 {note.author && (
                   <>
                     {' · '}
-                    <span className="font-semibold whitespace-nowrap text-body">
-                      {copy.signedBy(note.author)}
-                    </span>
+                    <span className="font-semibold text-body">{copy.signedBy(note.author)}</span>
                   </>
                 )}
               </span>
-              <span className="shrink-0 text-label-sm whitespace-nowrap">
+              <span className="min-w-none text-label-sm">
                 {note.editedAt
                   ? copy.editedBy(note.editedBy, note.lastSaved)
                   : copy.savedAt(note.lastSaved)}
