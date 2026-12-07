@@ -6,6 +6,9 @@ import { defineConfig, devices } from '@playwright/test';
 // - the production build on 3100 (/dev is not built there; no sample data),
 // - `next dev` on 3101 with DATA_SOURCE=sample: the dev-only component
 //   gallery and the screens on sample data (appointments.spec.ts).
+// The stage 7 screen specs (patients, checks, progress, notes, banned-text,
+// error-states) run in the chromium/webkit projects but on the sample dev
+// server: each sets `test.use({ baseURL: SAMPLE_SERVER })` (port 3101).
 const DEV_SERVER = /(gallery|appointments)\.spec\.ts/;
 
 export default defineConfig({
