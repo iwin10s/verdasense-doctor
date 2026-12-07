@@ -10,6 +10,8 @@
 // (the stack's local demo keys); the script refuses any non-local URL and
 // never reads .env. Test accounts use @access.test addresses; no real data.
 // Prints PASS/FAIL per row, writes docs/access-checks.md, exits 1 on a FAIL.
+// Preflight (needs `psql`): refuses to run unless the local doctor_notes
+// privileges equal production's (see PRODUCTION_NOTE_PRIVILEGES).
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -33,6 +35,53 @@ if (!URL_ || !ANON || !SERVICE) throw new Error('Local stack not running (supaba
 const host = new URL(URL_).hostname;
 if (!['127.0.0.1', 'localhost'].includes(host))
   throw new Error(`Refusing to run against ${host}: local stack only.`);
+
+// --- Preflight: the fixture's privileges must equal production's ------------
+// Hosted result, checked 7 Dec 2026 with the same query. Row 8 once failed
+// because the local stack kept its default table-wide grants (the fixture
+// now resets them: scripts/access/fixtureGrants.mjs); this stops a fixture
+// that drifts again before any row runs.
+const PRODUCTION_NOTE_PRIVILEGES = {
+  table_wide_update: false,
+  doctor_id: false,
+  patient_id: false,
+  body: true,
+};
+const DB_URL = env.DB_URL;
+if (!DB_URL || !['127.0.0.1', 'localhost'].includes(new URL(DB_URL).hostname))
+  throw new Error('Refusing to run: no local DB_URL in `supabase status`.');
+const privilegeRow = execFileSync(
+  'psql',
+  [
+    DB_URL,
+    '-AtX',
+    '-F',
+    ',',
+    '-c',
+    "select has_table_privilege('authenticated', 'public.doctor_notes', 'UPDATE'), " +
+      "has_column_privilege('authenticated', 'public.doctor_notes', 'doctor_id', 'UPDATE'), " +
+      "has_column_privilege('authenticated', 'public.doctor_notes', 'patient_id', 'UPDATE'), " +
+      "has_column_privilege('authenticated', 'public.doctor_notes', 'body', 'UPDATE')",
+  ],
+  { encoding: 'utf8' },
+)
+  .trim()
+  .split(',');
+const localNotePrivileges = Object.fromEntries(
+  Object.keys(PRODUCTION_NOTE_PRIVILEGES).map((k, i) => [k, privilegeRow[i] === 't']),
+);
+const show = (p) =>
+  Object.entries(p)
+    .map(([k, v]) => `${k}=${v}`)
+    .join(', ');
+console.log(`Preflight, doctor_notes UPDATE for authenticated: ${show(localNotePrivileges)}`);
+if (show(localNotePrivileges) !== show(PRODUCTION_NOTE_PRIVILEGES)) {
+  console.error(
+    `Refusing to run: production is ${show(PRODUCTION_NOTE_PRIVILEGES)}.\n` +
+      'Re-run prepare.mjs and `db reset` (the fixture must include 00000000000001_live_grants.sql).',
+  );
+  process.exit(1);
+}
 
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(URL_, SERVICE, opts);
@@ -460,6 +509,8 @@ writeFileSync(
     '',
     `**${passed}/${results.length} passed.**`,
     '',
+    `Preflight (doctor_notes UPDATE for authenticated, local = production): ${show(localNotePrivileges)}.`,
+    '',
     ...table(results),
     '',
     '## Extra checks (not counted)',
@@ -479,6 +530,19 @@ writeFileSync(
     "  are mirrored from the hosted project's `pg_publication_tables` query (7 Dec",
     '  2026), not taken from the dump (`scripts/access/livePublication.mjs`).',
     '- Data: only the test rows this script creates; each run needs a fresh `db reset`.',
+    '- Grants: a local stack grants every new `public` table to anon and authenticated by',
+    "  default, and the dump doesn't revoke that, so prepare.mjs adds",
+    "  `00000000000001_live_grants.sql`: revoke those defaults, re-apply the dump's grants.",
+    '',
+    '## Fixture findings',
+    '',
+    '- Row 8 (7 Dec 2026): the first run failed (doctor_id / patient_id updated) because',
+    '  the local fixture had table-wide grants on doctor_notes (and every other table).',
+    '  Hosted, verified the same day: table_wide_update=false, doctor_id=false,',
+    '  patient_id=false, body=true, so production was correct and the failure was a',
+    '  local-fixture artifact. Fixed: the grants migration above; drift-report.mjs now',
+    "  compares the fixture's effective privileges with production's; checks.mjs refuses",
+    '  to run when the preflight differs from production.',
     '',
     '## Patient app release item',
     '',

@@ -8,7 +8,8 @@ project_id = "verdasense-access-local"
 major_version = 17
 
 [db.migrations]
-# 00000000000000_live_public.sql and 00000000000001_live_storage_policies.sql,
+# 00000000000000_live_public.sql, 00000000000001_live_grants.sql,
+# 00000000000002_live_storage_policies.sql and 00000000000003_live_publication.sql,
 # written by scripts/access/prepare.mjs from the live schema dump (gitignored).
 enabled = true
 

@@ -5,8 +5,9 @@
 //   tests/access/base_schema.sql         live `public` schema, untrimmed (commit: owner's call)
 //   tests/access/dumps/storage_raw.sql   live `storage` schema (gitignored)
 //   → tests/access/storage_policies.sql  only the storage.objects policies (commit: owner's call)
-//   → tests/access/supabase/migrations/  the two files above, in order, plus the
-//                                         realtime publication (gitignored)
+//   → tests/access/supabase/migrations/  the dump, production's grants (fixtureGrants.mjs),
+//                                         the storage policies and the realtime
+//                                         publication, in that order (gitignored)
 //   → tests/access/supabase/functions/   an unchanged copy of list-clinic-events,
 //                                         for `functions serve` (gitignored)
 //
@@ -15,6 +16,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { fixtureGrantsSql } from './fixtureGrants.mjs';
 // The hosted supabase_realtime tables, mirrored when the dump has none.
 import { LIVE_PUBLICATION } from './livePublication.mjs';
 
@@ -111,11 +113,13 @@ writeFileSync(STORAGE, storageSql);
 rmSync(MIGRATIONS, { recursive: true, force: true });
 mkdirSync(MIGRATIONS, { recursive: true });
 writeFileSync(path.join(MIGRATIONS, '00000000000000_live_public.sql'), publicSql);
-writeFileSync(path.join(MIGRATIONS, '00000000000001_live_storage_policies.sql'), storageSql);
+// Production's privileges, not the local stack's defaults (fixtureGrants.mjs).
+writeFileSync(path.join(MIGRATIONS, '00000000000001_live_grants.sql'), fixtureGrantsSql(publicSql));
+writeFileSync(path.join(MIGRATIONS, '00000000000002_live_storage_policies.sql'), storageSql);
 // Only when the dump has none: adding a table twice would fail the reset.
 if (!publication.length)
   writeFileSync(
-    path.join(MIGRATIONS, '00000000000002_live_publication.sql'),
+    path.join(MIGRATIONS, '00000000000003_live_publication.sql'),
     '-- supabase_realtime tables mirrored from the hosted pg_publication_tables\n' +
       '-- query (7 Dec 2026), not from the dump: see\n' +
       '-- scripts/access/livePublication.mjs.\n' +

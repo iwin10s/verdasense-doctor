@@ -1155,3 +1155,26 @@ clean · `playwright test --list` 162 (was 38).
 - Checks: lint 0/0, tsc clean, unit 727/727, prettier clean, node --check on all four scripts.
 - Not committed, owner's call: tests/access/base_schema.sql, tests/access/storage_policies.sql,
   docs/access-drift.md (checks need the two .sql files, from git or regenerated from the dumps).
+
+## 2026-12-07 · Stage 7 · Access row 8: fixture grants · round 1 FIX
+
+- Owner: hosted doctor_notes UPDATE for authenticated = false/false/false/true (table-wide,
+  doctor_id, patient_id, body); row 8 FAIL is a local-fixture artifact. Asked: confirm locally,
+  fix the fixture, make drift-report compare effective privileges, add a preflight.
+- Confirmed locally: t/t/t/t; every `public` table had anon/authenticated ALL from the local
+  stack's default privileges (pg_dump never revokes them).
+- Changes: fixtureGrants.mjs (reset defaults, re-apply the dump's 43 GRANT/REVOKE) → prepare.mjs
+  writes 00000000000001_live_grants.sql (storage 02, publication 03); drift-report simulates
+  Supabase defaults and compares fixture vs production for all tables (0 differences, 53 grants;
+  mutation without the reset: 116, incl. doctor_notes · update · *); checks.mjs preflight via
+  psql refuses unless local = production; "Fixture findings" in the report.
+- Verified in BEGIN … ROLLBACK on the local DB: doctor_notes f/f/f/t, table ACLs match the dump.
+- Findings: (1) the function reset also revoked PUBLIC EXECUTE, which production keeps on
+  doctor_notes_stamp_edit; (2) unused ROLES / createdTables exports.
+- Fixed: PUBLIC left at Postgres's default (proacl now matches the dump for all 5 functions);
+  createdTables removed, ROLES used by drift-report and RESET_SQL.
+- Checks: lint 0/0, typecheck clean, unit 727/727, prettier clean, node --check 5/5, drift 0.
+- psql is now required to run checks.mjs (system tool, not an npm dependency).
+- Round 2: APPROVE, no findings (lint 0/0, typecheck clean, unit 727/727). Committed locally.
+  Owner to re-run: prepare.mjs → db reset → functions serve → checks.mjs (preflight must print
+  false/false/false/true; row 8 must pass).
