@@ -444,29 +444,43 @@ const callEvents = (token) =>
   );
 }
 // 12
+// SUBSCRIBED only means the channel joined. After a fresh `db reset` the first
+// postgres_changes subscription also starts Realtime's change reader, and rows
+// inserted before it is ready are never delivered (7 Dec 2026: both inserts
+// landed ~1 ms before the reader's connection started, so 0 own, 0 other).
+// So wait for Realtime's "Subscribed to PostgreSQL" system message first.
 {
   const seen = [];
+  let ready;
+  const readyNow = new Promise((resolve) => (ready = resolve));
   const channel = A.client
     .channel('access-check-wounds')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wounds' }, (p) =>
       seen.push(p.new.user_id),
-    );
-  await A.client.realtime.setAuth(A.token);
-  const subscribed = await new Promise((resolve) => {
-    const t = setTimeout(() => resolve('TIMED_OUT'), 10_000);
-    channel.subscribe((s) => {
-      if (s === 'SUBSCRIBED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') {
-        clearTimeout(t);
-        resolve(s);
-      }
+    )
+    .on('system', {}, (m) => {
+      if (m?.extension === 'postgres_changes') ready(m.status === 'ok' ? 'ready' : m.message);
     });
-  });
-  if (subscribed === 'SUBSCRIBED') {
+  await A.client.realtime.setAuth(A.token);
+  const within = (promise, ms, fallback) =>
+    Promise.race([promise, new Promise((r) => setTimeout(() => r(fallback), ms))]);
+  const subscribed = await within(
+    new Promise((resolve) =>
+      channel.subscribe((s) => {
+        if (s === 'SUBSCRIBED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') resolve(s);
+      }),
+    ),
+    10_000,
+    'TIMED_OUT',
+  );
+  const changes =
+    subscribed === 'SUBSCRIBED' ? await within(readyNow, 15_000, 'not ready after 15 s') : null;
+  if (changes === 'ready') {
     await wound(B.id);
     await wound(A.id);
-    const until = Date.now() + 5_000;
+    const until = Date.now() + 10_000;
     while (Date.now() < until && !seen.includes(A.id)) await new Promise((r) => setTimeout(r, 100));
-    await new Promise((r) => setTimeout(r, 500)); // let a stray B event arrive, if any
+    await new Promise((r) => setTimeout(r, 1_000)); // let a stray B event arrive, if any
   }
   await A.client.removeChannel(channel);
   const ownOnly = seen.length > 0 && seen.every((u) => u === A.id);
@@ -477,8 +491,10 @@ const callEvents = (token) =>
     'sees only own inserts',
     subscribed !== 'SUBSCRIBED'
       ? `subscribe ${subscribed}`
-      : `${seen.filter((u) => u === A.id).length} own, ${seen.filter((u) => u !== A.id).length} other`,
-    subscribed === 'SUBSCRIBED' && ownOnly && seen.includes(A.id),
+      : changes !== 'ready'
+        ? `postgres_changes ${changes}`
+        : `${seen.filter((u) => u === A.id).length} own, ${seen.filter((u) => u !== A.id).length} other`,
+    changes === 'ready' && ownOnly && seen.includes(A.id),
   );
 }
 

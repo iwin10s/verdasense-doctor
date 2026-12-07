@@ -1178,3 +1178,22 @@ clean · `playwright test --list` 162 (was 38).
 - Round 2: APPROVE, no findings (lint 0/0, typecheck clean, unit 727/727). Committed locally.
   Owner to re-run: prepare.mjs → db reset → functions serve → checks.mjs (preflight must print
   false/false/false/true; row 8 must pass).
+
+## 2026-12-07 · Stage 7 · Access row 12: Realtime · round 1
+
+- Owner's re-run: 11/12; row 8 passes (preflight false/false/false/true); row 12 "0 own, 0 other".
+- Diagnosis (evidence from the local DB; `supabase status` is blocked by the sandbox's Docker socket):
+  1. Publication after reset: appointments, doctor_notes, wounds in supabase_realtime. OK.
+  2. Realtime: tenant connections and replication slots active (wal2json + pgoutput). OK.
+  3. Timing: the cause. DB up 10:04:08; Realtime's per-tenant change reader (realtime_rls,
+     replication connection) started 10:06:10.4748 / .4782, set off by row 12's subscribe; row 12's
+     inserts at 10:06:10.4736 (B) and .4785 (A), before the reader was ready. SUBSCRIBED is only
+     the channel join; Realtime's "Subscribed to PostgreSQL" system message is the ready signal.
+  4. Auth: setAuth(A's token) before subscribe; a repro signed in through Auth (ES256 token,
+     same channel, service-role REST inserts) on the warm stack got own=1 other=0. OK.
+  5. Filter: schema public, table wounds, INSERT, no filter. OK.
+- Fix: row 12 waits for the postgres_changes system message (status ok, 15 s) before inserting;
+  waits up to 10 s for A's event, then 1 s for a stray B event. Pass condition unchanged (A's own
+  insert seen AND nothing of B's), now also requiring readiness: stricter. New failure text "postgres_changes <reason>" if not ready.
+- Checks: lint 0/0, typecheck clean, unit 727/727, node --check OK. Verdict: APPROVE. Diagnostic rows (image_url 'diag…') were
+  inserted into the local DB; the owner's db reset clears them.
