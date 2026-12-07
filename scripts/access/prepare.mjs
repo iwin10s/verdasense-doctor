@@ -2,10 +2,11 @@
 // them into the local stack's migrations. Reads only files in this repo;
 // talks to no server.
 //
-//   tests/access/base_schema.sql         live `public` schema, untrimmed (committed)
+//   tests/access/base_schema.sql         live `public` schema, untrimmed (commit: owner's call)
 //   tests/access/dumps/storage_raw.sql   live `storage` schema (gitignored)
-//   → tests/access/storage_policies.sql  only the storage.objects RLS + policies (committed)
-//   → tests/access/supabase/migrations/  the two files above, in order (gitignored)
+//   → tests/access/storage_policies.sql  only the storage.objects policies (commit: owner's call)
+//   → tests/access/supabase/migrations/  the two files above, in order, plus the
+//                                         realtime publication (gitignored)
 //   → tests/access/supabase/functions/   an unchanged copy of list-clinic-events,
 //                                         for `functions serve` (gitignored)
 //
@@ -13,6 +14,9 @@
 // isn't a placeholder: review before committing anything.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+
+// The hosted supabase_realtime tables, mirrored when the dump has none.
+import { LIVE_PUBLICATION } from './livePublication.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const dir = path.join(root, 'tests/access');
@@ -86,7 +90,7 @@ const publication = publicSql.match(/ALTER PUBLICATION\s+"?supabase_realtime"?[^
 console.log(
   publication.length
     ? `Realtime: ${publication.length} publication statement(s) in the dump.`
-    : 'Realtime: no supabase_realtime statements in the dump (row 12 needs wounds published).',
+    : `Realtime: none in the dump; mirroring the hosted list (${LIVE_PUBLICATION.join(', ')}).`,
 );
 
 // --- 3. Storage: keep only the policies on storage.objects ---------------
@@ -108,6 +112,15 @@ rmSync(MIGRATIONS, { recursive: true, force: true });
 mkdirSync(MIGRATIONS, { recursive: true });
 writeFileSync(path.join(MIGRATIONS, '00000000000000_live_public.sql'), publicSql);
 writeFileSync(path.join(MIGRATIONS, '00000000000001_live_storage_policies.sql'), storageSql);
+// Only when the dump has none: adding a table twice would fail the reset.
+if (!publication.length)
+  writeFileSync(
+    path.join(MIGRATIONS, '00000000000002_live_publication.sql'),
+    '-- supabase_realtime tables mirrored from the hosted pg_publication_tables\n' +
+      '-- query (7 Dec 2026), not from the dump: see\n' +
+      '-- scripts/access/livePublication.mjs.\n' +
+      `alter publication supabase_realtime add table ${LIVE_PUBLICATION.map((t) => `public.${t}`).join(', ')};\n`,
+  );
 
 // --- 5. The edge function, copied unchanged for local `functions serve` ----
 const FUNCTIONS = path.join(dir, 'supabase/functions');

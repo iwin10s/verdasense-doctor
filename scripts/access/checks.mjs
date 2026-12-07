@@ -115,7 +115,14 @@ const appointment = async (userId, time) =>
   must(
     await admin
       .from('appointments')
-      .insert({ user_id: userId, date: '2030-01-07', time, status: 'confirmed' })
+      .insert({
+        user_id: userId,
+        date: '2030-01-07',
+        time,
+        status: 'confirmed',
+        patient_name: 'Access test',
+        phone: '000',
+      })
       .select('id')
       .single(),
     'appointment row',
@@ -467,6 +474,10 @@ writeFileSync(
     '  default locally). If `db reset` fails with "must be owner of table objects",',
     '  apply `tests/access/storage_policies.sql` as `supabase_admin` in the local',
     '  database instead, then rerun.',
+    '- Realtime publication: `supabase db dump` leaves out publication membership,',
+    '  so the local `supabase_realtime` tables (wounds, appointments, doctor_notes)',
+    "  are mirrored from the hosted project's `pg_publication_tables` query (7 Dec",
+    '  2026), not taken from the dump (`scripts/access/livePublication.mjs`).',
     '- Data: only the test rows this script creates; each run needs a fresh `db reset`.',
     '',
     '## Patient app release item',

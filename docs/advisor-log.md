@@ -1126,3 +1126,32 @@ clean · `playwright test --list` 162 (was 38).
 - Owner (7 Dec): the ~/VerdaSense changes from 16:55 onward are the owner's (Stage 8, doctor notes in
   the patient app, separate session). ~/VerdaSense is out of scope for this session from now on.
   Harness committed locally; not pushed. Not yet run (waiting for Docker).
+
+## 2026-12-07 · Stage 7 · Realtime publication mirrored for the local stack · FIX
+
+- Change: prepare.mjs writes 00000000000002_live_publication.sql (wounds, appointments,
+  doctor_notes, from the owner's hosted pg_publication_tables query, 7 Dec) only when the dump has
+  no publication statements; the generated access-checks report says it was mirrored, not dumped.
+- Finding: `npm run typecheck` fails (5 errors) on the generated Deno copy
+  tests/access/supabase/functions/list-clinic-events/index.ts, which tsconfig doesn't exclude.
+  Proposed fix (tsconfig exclude) is a config change: waiting for the owner's OK.
+- Checks: lint 0/0, unit 727/727, prettier clean, node --check OK; typecheck FAIL (above).
+- Owner (7 Dec): tsconfig exclude approved ("tsconfig exclude: yes"); also approved the drift-report
+  IN → = ANY(ARRAY[…]) rewrite and comparing the hosted publication list with 0004.
+
+## 2026-12-07 · Stage 7 · Access-check follow-ups · round 1 FIX → round 2 FIX → commit
+
+- Changes: tsconfig excludes tests/access/supabase/functions (typecheck clean again);
+  scripts/access/livePublication.mjs holds the hosted list (wounds, appointments, doctor_notes);
+  prepare.mjs writes the publication migration only when the dump has none; checks.mjs appointment
+  setup adds the live NOT NULL patient_name / phone; drift-report.mjs normalises
+  `= ANY (ARRAY[…])` as `IN (…)` and compares the publication with 0004.
+- base_schema.sql read in full (852 lines): schema, policies and grants only; no data, keys, emails,
+  URLs or webhook / pg_net triggers. prepare.mjs scan on the real dumps: OK.
+- Drift on the real dumps: "Differences to review: 0" (publication compared: all three live and in 0004).
+- Round 1 findings: report pointed at prepare.mjs for the list; prepare header said the dump files
+  are "committed"; stray comment; access-drift.md tracking unstated. Fixed (header now
+  "commit: owner's call"). Round 2: log entries and the tsconfig OK missing from the log: added here.
+- Checks: lint 0/0, tsc clean, unit 727/727, prettier clean, node --check on all four scripts.
+- Not committed, owner's call: tests/access/base_schema.sql, tests/access/storage_policies.sql,
+  docs/access-drift.md (checks need the two .sql files, from git or regenerated from the dumps).
