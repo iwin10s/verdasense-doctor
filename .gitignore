@@ -17,3 +17,11 @@ next-env.d.ts
 
 # Supabase CLI state (linked project); never committed
 supabase/.temp/
+
+# Local access-check stack (tests/access): CLI state, raw dumps and generated
+# migrations/functions; never linked to the hosted project
+tests/access/supabase/.temp/
+tests/access/supabase/.branches/
+tests/access/supabase/migrations/
+tests/access/supabase/functions/
+tests/access/dumps/

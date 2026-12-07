@@ -1,0 +1,22 @@
+# Local-only Supabase stack for the access checks (plan §8.1).
+# Never linked to the hosted project: use `supabase --workdir tests/access …`.
+# Unlisted settings keep the CLI defaults.
+project_id = "verdasense-access-local"
+
+[db]
+# prepare.mjs warns when the live dump says another major version.
+major_version = 17
+
+[db.migrations]
+# 00000000000000_live_public.sql and 00000000000001_live_storage_policies.sql,
+# written by scripts/access/prepare.mjs from the live schema dump (gitignored).
+enabled = true
+
+[db.seed]
+# Test users and rows are created by scripts/access/checks.mjs (the users
+# must exist in auth before their public rows).
+enabled = false
+
+[auth.email]
+# Test accounts sign in straight away.
+enable_confirmations = false

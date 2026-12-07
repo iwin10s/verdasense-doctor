@@ -1091,3 +1091,38 @@ clean · `playwright test --list` 162 (was 38).
   1442 → 80/87; FR_REC_03 1209 → 242/226; FR_REC_05 1179 → 177/165; empty/error 1131 → 35/30;
   devRoutes webServers 410 → 0/0. Slowest now: eslintLayers (real ESLint), 1151 / 1812 loaded.
 - Checks: lint 0/0, tsc clean, unit 727/727 on all 4 runs, prettier clean.
+
+## 2026-12-07 · Stage 7 · Access-check harness (plan §8.1) · round 1 ASK_OWNER (8 findings)
+
+- Files (nothing run against Supabase): tests/access/supabase/config.toml (separate never-linked
+  workdir; the repo's supabase/ is linked to the hosted project), scripts/access/prepare.mjs (scan
+  the live dumps, write local migrations, copy list-clinic-events unchanged), drift-report.mjs
+  (live vs 0001–0005 → docs/access-drift.md), checks.mjs (12 rows + 2 extras → docs/access-checks.md),
+  .gitignore entries for the generated/raw files.
+- Findings: (1) uncommitted ~/VerdaSense patient-app/repository/design-doc changes; owner to confirm.
+  (2) A and B appointments in the same confirmed slot → unique-index clash. (3) Rows 2/6/8 accepted
+  any error; row 2 failed on the FK alone. (4) Scan missed webhook/pg_net calls and several secret
+  patterns. (5) ALTER TABLE storage.objects would fail the reset. (6) Dangling else: column REVOKEs
+  ignored in the drift report. (7) Grants only on two tables. (8) No note on the missing sign-up trigger.
+- Changes: separate slots; row 2 uses Doctor 1's id; rows 2/6/8 require 42501; scan exits 1 before
+  writing on data, secrets, URLs, outbound calls and real emails (dry-run: webhook + top-level INSERT
+  flagged, plpgsql body not); storage policies only; braced grant/revoke; info grants on users,
+  wounds, appointments, storage.objects; "Differences from production" section.
+
+## 2026-12-07 · Stage 7 · Access-check harness · round 2 ASK_OWNER
+
+- Finding 2: row 11's anon note insert used woundA2 (already has the 6c note), so a 23505 could
+  pass it. Fixed: fresh note-free wound; requires 42501; the code is shown.
+- Finding 1 (~/VerdaSense changes, 16:55–17:02) still open for the owner.
+- Checks: lint 0/0, tsc clean, unit 727/727, prettier clean, node --check on all three scripts.
+  Nothing committed; nothing run against any Supabase.
+
+## 2026-12-07 · Stage 7 · Access-check harness · round 3 ASK_OWNER
+
+- No code findings: row 11 fix confirmed; rows 2/6/8/11 require 42501; lint 0/0, tsc clean,
+  unit 727/727, prettier clean, node --check on all three scripts.
+- Open for the owner: uncommitted ~/VerdaSense patient-app, wound_repository and design-doc changes
+  (7 Dec 16:55–17:02). Not made by Claude in this session. Harness not committed until confirmed.
+- Owner (7 Dec): the ~/VerdaSense changes from 16:55 onward are the owner's (Stage 8, doctor notes in
+  the patient app, separate session). ~/VerdaSense is out of scope for this session from now on.
+  Harness committed locally; not pushed. Not yet run (waiting for Docker).
