@@ -3,7 +3,10 @@
  * sites, check rows and the selected check's measurements all come from
  * lib/measurement (the app's rules), formatted with lib/format.
  */
+import type { TimeAssessmentView } from '@/components';
+import type { TimeAssessment } from '@/data/assessments';
 import type { Check, Doctor, DoctorNote, TissueShares } from '@/data/types';
+import { detailCopy } from '@/features/patient-detail/copy';
 import {
   changeSinceLabel,
   formatArea,
@@ -353,3 +356,21 @@ export function previousNotes(
 }
 
 export const notesCount = (n: number) => `${n} ${n === 1 ? 'note' : 'notes'}`;
+
+/** The T.I.M.E. section's view of an assessment (plan §3 decision 45). */
+export function assessmentView(a: TimeAssessment): TimeAssessmentView {
+  return {
+    tissue: a.tissue,
+    infection: a.infection,
+    moisture: a.moisture,
+    edge: a.edge,
+    assessedLine: detailCopy.notes.assessed(formatDate(a.assessedAt)),
+    confirmation: detailCopy.notes.confirmed(a.correctedCount),
+    corrected: {
+      tissue: a.corrected.has('tissue'),
+      infection: a.corrected.has('infection'),
+      moisture: a.corrected.has('moisture'),
+      edge: a.corrected.has('edge'),
+    },
+  };
+}

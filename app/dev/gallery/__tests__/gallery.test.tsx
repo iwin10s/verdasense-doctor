@@ -44,6 +44,7 @@ describe('dev gallery', () => {
       'Dialog',
       'DoctorNoteCard',
       'AiRecommendationCard',
+      'TimeAssessmentPanel',
     ]) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument();
     }

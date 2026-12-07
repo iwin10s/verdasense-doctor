@@ -10,7 +10,15 @@ export const detailKeys = {
     [...detailKeys.all(patientId), 'images', ...checkIds] as const,
   recommendation: (patientId: string, checkId: string) =>
     [...detailKeys.all(patientId), 'recommendation', checkId] as const,
+  /** Under `all`: a live new check refetches it (no realtime on time_assessments in v1). */
+  assessment: (patientId: string, checkId: string) =>
+    [...detailKeys.all(patientId), 'assessment', checkId] as const,
 };
+
+export async function fetchAssessment(checkId: string) {
+  const repos = await repositories();
+  return repos.assessments.forCheck(checkId);
+}
 
 export async function fetchRecommendation(checkId: string) {
   const repos = await repositories();

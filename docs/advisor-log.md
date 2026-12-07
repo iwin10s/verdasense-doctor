@@ -1230,3 +1230,19 @@ clean · `playwright test --list` 162 (was 38).
 - Round 2 FIX: banned-text row missed "Booked" (plan §3 decision 28.1) and the second test title
   ("no banned text: <name>, every tab and wound site"). Fixed.
 - Round 3: APPROVE (lint 0/0, typecheck clean, unit 727/727). Committed.
+
+## 2026-12-07 · T.I.M.E. assessment section (plan §3 decision 45) · round 1 FIX
+
+- Built: data/assessments.ts (+ Supabase and sample repos, fixtures), TimeAssessmentPanel (disclosure,
+  collapsed by default; loading / error / empty / ready; reuses the tissue bar and legend),
+  NotesTab wiring (open state kept in the tab; refetch on a new check), gallery entry, copy.
+- Docs: plan §3 decision 45 and an architecture §11 row (~/VerdaSense/design, owner commits);
+  backlog "live T.I.M.E. updates"; test sheet safeguard row.
+- Finding: an e2e regex used plain spaces where formatDate uses U+00A0. Fixed (`\s`).
+- Checks: lint 0/0, typecheck clean, unit 741/741 (was 727), sandbox build OK. E2e: owner's run.
+- Re-run after the fix: one run under machine load (load average ~50) took 947 s and timed out
+  "switching tab: asks; Keep editing…" at 5 s; alone it passes in 103 ms. Clean re-run: lint 0/0,
+  typecheck clean, unit 741/741 in 60 files (16 s).
+- Round 2: APPROVE, no findings. Advisor's own runs under load (15–40) hit stalled-process
+  timeouts (~102 s on a 5 s limit, incl. an unrelated Tabs test); one clean full run 741/741, and the
+  T.I.M.E. tests pass alone (27–206 ms). E2e pending the owner's run.

@@ -225,3 +225,70 @@ test('FR_REC_03, FR_REC_05 1024px: the note footer stays inside the card, in rea
     ).toBeLessThanOrEqual(0);
   }
 });
+
+// T.I.M.E. assessment (plan §3 decision 45; safeguard, architecture §7.1).
+const assessmentToggle = (page: Page) =>
+  page.getByRole('button', { name: 'T.I.M.E. assessment', exact: true });
+const assessment = (page: Page) => page.getByRole('region', { name: 'T.I.M.E. assessment' });
+
+test("T.I.M.E. assessment: collapsed by default; opens and closes by keyboard and mouse; the selected check's values", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await openNotes(page, 'p-aisyah', 'Aisyah Rahman');
+  await expect(assessmentToggle(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(assessment(page).getByText('Infection')).toBeHidden();
+
+  await assessmentToggle(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(assessmentToggle(page)).toHaveAttribute('aria-expanded', 'true');
+  const section = assessment(page);
+  await expect(section).toContainText('Patient-confirmed · 2 values corrected');
+  await expect(
+    section.getByRole('img', { name: 'Tissue: granulation 65%, slough 25%, necrotic 10%' }),
+  ).toBeVisible();
+  for (const label of ['Granulation', 'Slough', 'Necrotic'])
+    await expect(section).toContainText(label);
+  await expect(section.getByRole('definition')).toHaveText([
+    'Not infected',
+    'High (corrected)',
+    'Non-advancing (corrected)',
+  ]);
+  await expect(section).toContainText(/Assessed \d{1,2}\s[A-Z][a-z]{2}\s\d{4}/);
+
+  await page.keyboard.press('Space');
+  await expect(assessmentToggle(page)).toHaveAttribute('aria-expanded', 'false');
+  await assessmentToggle(page).click();
+  await expect(assessmentToggle(page)).toHaveAttribute('aria-expanded', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('T.I.M.E. assessment: a check without one says so', async ({ page }) => {
+  await openNotes(page, 'p-nadia', 'Nadia Ismail');
+  await assessmentToggle(page).click();
+  await expect(assessment(page)).toContainText('No T.I.M.E. assessment for this check.');
+});
+
+test('T.I.M.E. assessment 1024px: open section stays inside the column; no sideways scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await openNotes(page, 'p-aisyah', 'Aisyah Rahman');
+  await assessmentToggle(page).click();
+  const section = assessment(page);
+  await expect(section).toContainText('Patient-confirmed');
+  const box = (await section.boundingBox())!;
+  for (const part of [
+    section.getByRole('img', { name: /^Tissue: / }),
+    section.getByText('Non-advancing (corrected)'),
+    section.getByText(/^Assessed /),
+  ]) {
+    const b = (await part.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(box.x);
+    expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width);
+  }
+  expect(await section.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+});

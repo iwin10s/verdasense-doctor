@@ -33,6 +33,7 @@ export * from '@/components/wound/DoctorNoteCard';
 export * from '@/components/wound/ImageViewer';
 export * from '@/components/wound/MetricValue';
 export * from '@/components/wound/ReviewChip';
+export * from '@/components/wound/TimeAssessmentPanel';
 export * from '@/components/wound/TissueCompositionBar';
 export * from '@/components/wound/TissueLegend';
 export * from '@/components/wound/WoundImageFrame';

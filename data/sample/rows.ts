@@ -6,6 +6,7 @@
  * Dev only: imported behind DATA_SOURCE=sample (data/source.ts).
  */
 import type { AppointmentRow } from '@/data/appointments';
+import type { AssessmentRow } from '@/data/assessments';
 import type { CalendarEventRow } from '@/data/calendar';
 import type { WoundRow } from '@/data/checks';
 import type { NoteRow } from '@/data/notes';
@@ -419,6 +420,49 @@ export const SAMPLE_RECOMMENDATIONS: Record<string, SnapshotRow> = {
   S2: { status: 'safety_blocked', recommendation: null },
   S3a: { status: 'failed', recommendation: null },
 };
+
+// ---------------------------------------------------------------------------
+// T.I.M.E. assessments (plan §3 decision 45): one per check with tissue data,
+// confirmed 10 minutes after the check, with the check's tissue shares. Checks
+// without tissue data (box only, e.g. the latest S8 check) have none. S1's
+// latest: the patient corrected moisture and edge. Neutral demo values.
+
+const ASSESSMENT_VALUES: Record<string, { infection: string; moisture: string; edge: string }> = {
+  S1: { infection: 'Not infected', moisture: 'Moderate', edge: 'Advancing' },
+  S2: { infection: 'Locally infected', moisture: 'High', edge: 'Non-advancing' },
+  S3a: { infection: 'Not infected', moisture: 'High', edge: 'Rolled/undermined' },
+};
+const DEFAULT_VALUES = { infection: 'Not infected', moisture: 'Low', edge: 'Advancing' };
+
+/** The check's assessment row, or null when it has none. */
+export function sampleAssessment(wound: WoundRow): AssessmentRow | null {
+  const tissues = wound.tissue_composition?.tissues;
+  if (!tissues) return null;
+  const id = String(wound.id);
+  const scenario = id.slice(0, id.lastIndexOf('-'));
+  const latestS1 = id === `S1-${PATIENT_SITES.find((s) => s.scenario === 'S1')!.checks.length - 1}`;
+  const confirmed = { source: 'model_confirmed' };
+  const corrected = { source: 'manual_correction' };
+  return {
+    id: `ta-${id}`,
+    wound_id: id,
+    granulation_pct: tissues.granulation?.percent ?? 0,
+    slough_pct: tissues.slough?.percent ?? 0,
+    necrotic_pct: tissues.necrotic?.percent ?? 0,
+    ...(ASSESSMENT_VALUES[scenario] ?? DEFAULT_VALUES),
+    ...(latestS1 ? { moisture: 'High', edge: 'Non-advancing' } : {}),
+    field_provenance: {
+      necrotic_pct: confirmed,
+      slough_pct: confirmed,
+      granulation_pct: confirmed,
+      infection: confirmed,
+      moisture: latestS1 ? corrected : confirmed,
+      edge: latestS1 ? corrected : confirmed,
+      notes: confirmed,
+    },
+    created_at: new Date(new Date(wound.created_at!).getTime() + 10 * 60 * 1000).toISOString(),
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Appointments (architecture §7 scenarios A1–A6), relative to `now`.

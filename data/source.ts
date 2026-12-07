@@ -6,6 +6,7 @@
  * behind its switch, so it's dropped from other builds.
  */
 import type { AppointmentsRepository } from '@/data/appointments';
+import type { AssessmentsRepository } from '@/data/assessments';
 import type { CalendarRepository } from '@/data/calendar';
 import type { ChecksRepository } from '@/data/checks';
 import type { ClinicRepository } from '@/data/clinic';
@@ -27,6 +28,7 @@ export interface Repositories {
   clinic: ClinicRepository;
   storage: StorageRepository;
   recommendations: RecommendationsRepository;
+  assessments: AssessmentsRepository;
   appointments: AppointmentsRepository;
   calendar: CalendarRepository;
   live: LiveFeed;
@@ -69,6 +71,7 @@ function notConnected(): Repositories {
     clinic: { get: fail },
     storage: { imagesFor: fail },
     recommendations: { latestForCheck: fail },
+    assessments: { forCheck: fail },
     appointments: { listForClinic: fail },
     calendar: { listClinicEvents: fail },
     clock: systemClock,

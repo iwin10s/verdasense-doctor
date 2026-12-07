@@ -4,17 +4,24 @@
  * Notes tab (FR_REC_01–05; Stitch "Patient Detail - Notes Tab", "… - Note
  * Saved", "… - No AI Recommendation"): the latest check's AI recommendation,
  * the clinical note on the selected check (default: the latest) and the notes
- * on this wound's other checks.
+ * on this wound's other checks; under the note, the selected check's T.I.M.E.
+ * assessment (plan §3 decision 45; no Stitch screen), collapsed by default.
  */
 import { useState } from 'react';
 
-import { AiRecommendationCard, DoctorNoteCard } from '@/components';
+import { AiRecommendationCard, DoctorNoteCard, TimeAssessmentPanel } from '@/components';
 import type { Check, Doctor, DoctorNote } from '@/data/types';
 import { ClinicalNoteCard } from '@/features/patient-detail/components/ClinicalNoteCard';
 import { detailCopy } from '@/features/patient-detail/copy';
-import { useRecommendation } from '@/features/patient-detail/hooks/useNotes';
+import { useAssessment, useRecommendation } from '@/features/patient-detail/hooks/useNotes';
 import { useCheckImageState } from '@/features/patient-detail/hooks/usePatientDetail';
-import { checkSummary, noteFor, notesCount, previousNotes } from '@/features/patient-detail/model';
+import {
+  assessmentView,
+  checkSummary,
+  noteFor,
+  notesCount,
+  previousNotes,
+} from '@/features/patient-detail/model';
 import { formatDoctorName } from '@/lib/format';
 import type { WoundSiteSummary } from '@/lib/measurement';
 
@@ -47,6 +54,9 @@ export function NotesTab({
   const target = checkSummary(site, selectedId);
   const recommendation = useRecommendation(patientId, latest.checkId);
   const [editRequest, setEditRequest] = useState<string | null>(null);
+  // Kept here, not in the panel: switching checks or live data never collapses it.
+  const [assessmentOpen, setAssessmentOpen] = useState(false);
+  const assessment = useAssessment(patientId, target.checkId);
   const others = previousNotes(site, notes, doctors, target.checkId);
   const rec = recommendation.data;
   const state = recommendation.isPending
@@ -83,6 +93,21 @@ export function NotesTab({
           signedBy={formatDoctorName(me.displayName)}
           specialty={me.specialty}
           startEditing={editRequest === target.checkId}
+        />
+        <TimeAssessmentPanel
+          open={assessmentOpen}
+          onToggle={() => setAssessmentOpen((v) => !v)}
+          state={
+            assessment.isPending
+              ? 'loading'
+              : assessment.isError
+                ? 'error'
+                : assessment.data
+                  ? 'ready'
+                  : 'empty'
+          }
+          assessment={assessment.data ? assessmentView(assessment.data) : null}
+          onRetry={() => void assessment.refetch()}
         />
         <section
           aria-label={copy.previousTitle}

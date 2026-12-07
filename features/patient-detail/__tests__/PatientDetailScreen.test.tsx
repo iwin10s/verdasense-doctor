@@ -373,6 +373,58 @@ describe('Patient detail · Notes tab', () => {
     expect(textOf(previous())).toContain('2 notes');
     expect(textOf(previous())).not.toMatch(/Single check note/);
   });
+  it("T.I.M.E. assessment (decision 45): collapsed by default; the selected check's values when opened", async () => {
+    renderScreen('p-aisyah', { search: 'tab=notes' });
+    const toggle = await screen.findByRole('button', { name: 'T.I.M.E. assessment' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    const section = screen.getByRole('region', { name: 'T.I.M.E. assessment' });
+    await waitFor(() =>
+      expect(textOf(section)).toContain('Patient-confirmed · 2 values corrected'),
+    );
+    expect(textOf(section)).toContain('High (corrected)');
+    expect(textOf(section)).toContain('Non-advancing (corrected)');
+    expect(textOf(section)).toContain('Not infected');
+    expect(
+      within(section).getByRole('img', {
+        name: 'Tissue: granulation 65%, slough 25%, necrotic 10%',
+      }),
+    ).toBeInTheDocument();
+    // An older check: its own assessment, still open.
+    act(() => nav.router.replace('/patients/p-aisyah?tab=notes&check=S1-4'));
+    await waitFor(() => expect(textOf(section)).toMatch(/Patient-confirmed(?! ·)/));
+    expect(textOf(section)).not.toContain('(corrected)');
+    expect(textOf(section)).toContain('Moderate');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('T.I.M.E. assessment: a check without one says so', async () => {
+    renderScreen('p-nadia', { search: 'tab=notes' });
+    await userEvent.click(await screen.findByRole('button', { name: 'T.I.M.E. assessment' }));
+    expect(await screen.findByText('No T.I.M.E. assessment for this check.')).toBeInTheDocument();
+  });
+
+  it('T.I.M.E. assessment: a live check keeps it open, focused and on the selected check', async () => {
+    renderScreen('p-aisyah', { search: 'tab=notes' });
+    const toggle = await screen.findByRole('button', { name: 'T.I.M.E. assessment' });
+    await userEvent.click(toggle);
+    const section = screen.getByRole('region', { name: 'T.I.M.E. assessment' });
+    await waitFor(() => expect(textOf(section)).toContain('2 values corrected'));
+    act(() =>
+      fireSampleCheck(store.current!, new Date(NOW.getTime() + 3600_000), {
+        patient: 'p-aisyah',
+        site: 'Left leg',
+        maskCm2: 15.9,
+      }),
+    );
+    expect(await screen.findByText('New check from Aisyah Rahman · Left leg')).toBeInTheDocument();
+    // The selection is pinned to the check on screen, not moved to the new one.
+    await waitFor(() => expect(nav.state.search).toContain('check=S1-5'));
+    await waitFor(() => expect(textOf(section)).toContain('2 values corrected'));
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveFocus();
+  });
+
   it('write a note on a check without one (FR_REC_03): validation, save → Toast, saved view, review chip flips', async () => {
     renderScreen('p-aisyah', { search: 'tab=notes&check=S1-4' });
     const box = await screen.findByRole('textbox', { name: 'Note for the patient' });

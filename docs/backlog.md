@@ -18,3 +18,11 @@ Known v1 limitations and follow-ups for the VerdaSense Clinic doctor website.
   opens on the previously selected check (seen in e2e on WebKit, FR_REC_05, 7 Dec 2026).
 - Fix when needed: build each change from the latest URL (`window.location.search`) instead of the
   rendered params.
+
+### Live T.I.M.E. updates need `time_assessments` in `supabase_realtime`
+- The Notes tab's T.I.M.E. section (plan §3 decision 45) refetches when a new check arrives and on
+  window focus (after 30 s). The patient app saves the assessment after the check, once the patient
+  confirms it, so an assessment confirmed later shows only on the next refetch.
+- Fix (hosted SQL, owner's call; not applied):
+  `alter publication supabase_realtime add table public.time_assessments;`
+  then a live `assessment` event that refetches the check's assessment in place.

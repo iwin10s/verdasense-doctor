@@ -14,6 +14,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { parseAppointmentRow } from '@/data/appointments';
+import { ASSESSMENT_COLUMNS, parseAssessmentRow } from '@/data/assessments';
 import { parseCalendarEvent } from '@/data/calendar';
 import { parseWoundRow } from '@/data/checks';
 import { parseClinicRow } from '@/data/clinic';
@@ -330,6 +331,21 @@ export function supabaseRepositories(
             .maybeSingle(),
         );
         return parseSnapshotRow(snapshot);
+      },
+    },
+
+    assessments: {
+      async forCheck(checkId) {
+        // wound_id is unique: at most one assessment per check.
+        return parseAssessmentRow(
+          await rows(
+            client
+              .from('time_assessments')
+              .select(ASSESSMENT_COLUMNS)
+              .eq('wound_id', checkId)
+              .maybeSingle(),
+          ),
+        );
       },
     },
 

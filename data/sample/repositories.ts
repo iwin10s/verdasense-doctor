@@ -3,6 +3,7 @@
  * that go through the same Zod parsers (architecture §2.2). Dev only.
  */
 import { type AppointmentRow, parseAppointmentRow } from '@/data/appointments';
+import { parseAssessmentRow } from '@/data/assessments';
 import { type CalendarEventRow, parseCalendarEvent } from '@/data/calendar';
 import { parseWoundRow } from '@/data/checks';
 import { parseClinicRow } from '@/data/clinic';
@@ -19,6 +20,7 @@ import {
   SAMPLE_SIGNED_IN,
   SAMPLE_USERS,
   sampleAppointments,
+  sampleAssessment,
   sampleCalendarEvents,
   sampleLiveAppointment,
   sampleNotes,
@@ -169,6 +171,17 @@ export function sampleRepositories(store: SampleStore = sharedStore()): Reposito
               SAMPLE_RECOMMENDATIONS[checkId.slice(0, checkId.lastIndexOf('-'))] ?? null,
             ),
           NO_RECOMMENDATION,
+        ),
+    },
+    assessments: {
+      forCheck: (checkId) =>
+        respond(
+          store,
+          () => {
+            const wound = store.wounds.find((w) => w.id === checkId);
+            return parseAssessmentRow(wound ? sampleAssessment(wound) : null);
+          },
+          null,
         ),
     },
     appointments: {

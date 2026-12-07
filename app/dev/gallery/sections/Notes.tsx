@@ -3,7 +3,14 @@
 import { useState } from 'react';
 
 import { GalleryBlock, GalleryGroup } from '@/app/dev/gallery/GalleryBlock';
-import { AiRecommendationCard, Button, Dialog, DoctorNoteCard } from '@/components';
+import {
+  AiRecommendationCard,
+  Button,
+  Dialog,
+  DoctorNoteCard,
+  TimeAssessmentPanel,
+  type TimeAssessmentView,
+} from '@/components';
 import { formatArea, formatDate, formatDateTime } from '@/lib/format';
 
 // Neutral demo values; dates and areas built with lib/format. Sample data lives only in app/dev.
@@ -18,6 +25,34 @@ const CHECK = new Date(Date.UTC(2026, 9, 14, 2, 12));
 const LONG =
   'Continue daily foam dressing changes; the wound shows good granulation with less fluid than last week. ' +
   'Keep the leg raised when sitting and send a new check in seven days, or sooner if the edges look red or swollen.';
+
+const ASSESSMENT: TimeAssessmentView = {
+  tissue: { granulation: 65, slough: 25, necrotic: 10 },
+  infection: 'Not infected',
+  moisture: 'High',
+  edge: 'Non-advancing',
+  assessedLine: `Assessed ${formatDate(CHECK)}`,
+  confirmation: 'Patient-confirmed · 2 values corrected',
+  corrected: { tissue: false, infection: false, moisture: true, edge: true },
+};
+
+/** One panel with its own open state, like the Notes tab. */
+function AssessmentDemo(props: {
+  state: 'loading' | 'error' | 'empty' | 'ready';
+  startOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(props.startOpen ?? true);
+  return (
+    <TimeAssessmentPanel
+      className="w-list-col"
+      open={open}
+      onToggle={() => setOpen((v) => !v)}
+      state={props.state}
+      assessment={props.state === 'ready' ? ASSESSMENT : null}
+      onRetry={() => {}}
+    />
+  );
+}
 
 function DialogDemo({ tone }: { tone: 'standard' | 'success' | 'destructive' }) {
   const [open, setOpen] = useState(false);
@@ -128,6 +163,13 @@ export function NotesSection() {
         />
         <AiRecommendationCard className="w-list-col" state="failed" onRetry={() => {}} />
         <AiRecommendationCard className="w-list-col" state="loading" />
+      </GalleryBlock>
+      <GalleryBlock name="TimeAssessmentPanel">
+        <AssessmentDemo state="ready" startOpen={false} />
+        <AssessmentDemo state="ready" />
+        <AssessmentDemo state="empty" />
+        <AssessmentDemo state="error" />
+        <AssessmentDemo state="loading" />
       </GalleryBlock>
     </GalleryGroup>
   );

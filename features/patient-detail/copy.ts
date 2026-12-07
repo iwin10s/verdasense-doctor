@@ -88,6 +88,12 @@ export const detailCopy = {
     saved: (name: string) => `Note saved. ${name} can now see it.`,
     previousTitle: 'Previous notes',
     noPrevious: 'No other notes on this wound yet.',
+    /** Plan §3 decision 45: the selected check's T.I.M.E. assessment. */
+    assessed: (date: string) => `Assessed ${date}`,
+    confirmed: (corrected: number) =>
+      corrected === 0
+        ? 'Patient-confirmed'
+        : `Patient-confirmed · ${corrected} ${corrected === 1 ? 'value' : 'values'} corrected`,
   },
   liveCheck: (name: string, site: string) => `New check from ${name} · ${site}`,
   /** Proposed wording (not yet a plan §3 decision): another doctor's note. */
