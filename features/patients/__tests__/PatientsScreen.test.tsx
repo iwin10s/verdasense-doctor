@@ -88,6 +88,19 @@ describe('Patients screen', () => {
       .closest('[role="status"]') as HTMLElement;
     await userEvent.click(within(message).getByRole('button', { name: 'Clear search' }));
     expect(nav.replace).toHaveBeenCalledWith('/patients', { scroll: false });
+    // The mocked router doesn't update `?q=` (like Next, where replace lands
+    // later): the box must still be empty, not refilled with the old query.
+    expect(screen.getByRole('searchbox', { name: 'Search patients by name' })).toHaveValue('');
+  });
+  it('Back/Forward to a searched roster: the box shows ?q= and the list is filtered', async () => {
+    // Search and paging use router.replace (no history entries), so Back or
+    // Forward reaches the roster by mounting it again with the URL's query.
+    renderScreen({ search: 'q=priya' });
+    expect(await screen.findByText('1 patient')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search patients by name' })).toHaveValue('priya');
+    const table = screen.getByRole('table', { name: 'Patients' });
+    expect(within(table).getAllByRole('row')).toHaveLength(1 + 1);
+    expect(table.textContent).toContain('Priya Nair');
   });
   it('FR_PAT_04 empty clinic', async () => {
     renderScreen({ scenario: 'empty' });

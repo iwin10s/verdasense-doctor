@@ -23,8 +23,11 @@ export function PatientsScreen() {
   const params = useSearchParams();
   const query = params.get('q') ?? '';
   const requestedPage = Number(params.get('page') ?? '1');
-  // Remounts the search field only when "Clear search" empties it from outside.
-  const [searchKey, setSearchKey] = useState(0);
+  // The search field keeps its own text and reads `?q=` only when it mounts
+  // (opening the page, or Back/Forward to it). "Clear search" in the no-match
+  // message rebuilds it empty: `?q=` still holds the old text until the
+  // router's replace lands, so it can't be the starting value then.
+  const [field, setField] = useState<{ key: number; value?: string }>({ key: 0 });
   const roster = usePatientRoster();
   useLiveRoster();
 
@@ -89,7 +92,7 @@ export function PatientsScreen() {
           icon: RotateCcw,
           variant: 'text',
           onClick: () => {
-            setSearchKey((k) => k + 1);
+            setField((f) => ({ key: f.key + 1, value: '' }));
             setParams({ q: null, page: null });
           },
         }}
@@ -112,11 +115,11 @@ export function PatientsScreen() {
       <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="border-b border-divider p-md">
           <SearchField
-            key={searchKey}
+            key={field.key}
             className="w-search"
             label={copy.searchLabel}
             placeholder={copy.searchPlaceholder}
-            defaultValue={query}
+            defaultValue={field.value ?? query}
             onSearch={(value) => setParams({ q: value, page: null })}
           />
         </div>
