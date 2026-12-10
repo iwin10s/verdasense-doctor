@@ -1263,3 +1263,4 @@ clean · `playwright test --list` 162 (was 38).
   remount/reconnect after 30 s; (2) zod validates every row before status, so malformed JSON shows
   failed for any status; (3) optional: the DB forbids ready with a null recommendation. All fixed.
 - Checks: lint 0/0, typecheck clean, unit 741/741.
+- B round 2: APPROVE, no findings (lint 0/0, typecheck clean, unit 741/741). Committed.
