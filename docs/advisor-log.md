@@ -1278,3 +1278,9 @@ clean · `playwright test --list` 162 (was 38).
   (prod → /sign-in, sample → /patients); prod-no-dev keeps its 404s, gallery check asserts /sign-in.
 - Checks: lint 0/0, typecheck clean, unit 745/745, sandbox build OK. E2e: owner (expect 174).
 - Optional nit taken: dropped "(cookies kept)" from a test name that didn't assert cookies.
+
+## 2026-12-11 · Stage 7 signed off · e2e 174/174
+
+- Stage 7 signed off by the owner on 10 Dec 2026 (recorded here 11 Dec).
+- Owner's 11 Dec run after the "/" redirect fix: `npm run build` OK, e2e 174/174 (1.5 min).
+  Test sheet header updated. Docs only; unit 745/745 unchanged. Owner runs the live smoke test.

@@ -7,7 +7,8 @@ NFR-03), mapped as in architecture §7.1. Paste the table below into the sheet's
 Runs (owner's runs unless noted):
 
 - **e2e:** Playwright (Chromium and WebKit; sample data): 166/166 on 7 Dec
-  2026; 172/172 on 10 Dec (1.2 min), including the three T.I.M.E. tests.
+  2026; 172/172 on 10 Dec (1.2 min), including the three T.I.M.E. tests;
+  174/174 on 11 Dec (1.5 min), including the two "/" redirect smoke tests.
 - **Unit and component:** Vitest, 741/741 passed (10 Dec; Claude's run).
 - **Access:** `scripts/access/checks.mjs` on the local Supabase stack: 12/12
   plus 2 extra checks on 7 Dec; 13/13 plus 2 extra checks on 10 Dec, after
