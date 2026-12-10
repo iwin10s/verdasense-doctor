@@ -1,20 +1,12 @@
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
-import { devToolsEnabled, GALLERY_PATH } from '@/lib/devTools';
-
+/**
+ * "/" has no page of its own. With DATA_SOURCE=supabase the proxy redirects
+ * first (an active doctor → /patients, anyone else → /sign-in; see
+ * data/server/proxySession.ts). This is the fallback for the other builds:
+ * sample data has its sample doctor signed in, and a build without a data
+ * source has no session.
+ */
 export default function Home() {
-  return (
-    <main className="flex flex-col gap-md p-xl">
-      <h1 className="text-headline-md text-heading">VerdaSense Clinic</h1>
-      {/* Dev only: not rendered in production builds. */}
-      {devToolsEnabled() && (
-        <p className="text-body-sm text-secondary">
-          Dev:{' '}
-          <Link href={GALLERY_PATH} className="text-primary underline">
-            Component gallery ({GALLERY_PATH})
-          </Link>
-        </p>
-      )}
-    </main>
-  );
+  redirect(process.env.DATA_SOURCE === 'sample' ? '/patients' : '/sign-in');
 }

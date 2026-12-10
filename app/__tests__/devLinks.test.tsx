@@ -1,5 +1,3 @@
-import { render, screen } from '@testing-library/react';
-
 import GalleryPage from '@/app/dev/gallery/page.dev';
 import DevIndex from '@/app/dev/page.dev';
 import Home from '@/app/page';
@@ -20,19 +18,11 @@ afterEach(() => {
 });
 
 describe('dev gallery access', () => {
-  it('development: home links to /dev/gallery', () => {
-    vi.stubEnv('NODE_ENV', 'development');
-    render(<Home />);
-    expect(screen.getByRole('link', { name: 'Component gallery (/dev/gallery)' })).toHaveAttribute(
-      'href',
-      '/dev/gallery',
-    );
-  });
-  it('production: no link on the home page', () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    render(<Home />);
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.queryByText(/gallery/i)).toBeNull();
+  it('home has no page in any mode: it redirects (no gallery link to render)', () => {
+    for (const mode of ['development', 'production'] as const) {
+      vi.stubEnv('NODE_ENV', mode);
+      expect(() => Home()).toThrow(/^NEXT_REDIRECT /);
+    }
   });
   it('development: /dev redirects to the gallery and the gallery renders', () => {
     vi.stubEnv('NODE_ENV', 'development');

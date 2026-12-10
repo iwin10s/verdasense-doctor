@@ -62,6 +62,26 @@ describe('proxy session (architecture §2.10)', () => {
     expect(location(await protectSession(req('/appointments')))).toMatch(/\/sign-in$/);
   });
 
+  it('"/": an active doctor → /patients, anyone else → /sign-in', async () => {
+    expect(location(await protectSession(req('/?x=1')))).toBe(
+      'https://clinic.example.test/patients',
+    );
+    auth.doctor = false;
+    expect(location(await protectSession(req('/')))).toBe('https://clinic.example.test/sign-in');
+    expect(auth.signOut).toHaveBeenCalledTimes(1);
+    auth.user = null;
+    expect(location(await protectSession(req('/')))).toBe('https://clinic.example.test/sign-in');
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    expect(location(await protectSession(req('/')))).toMatch(/\/sign-in$/);
+  });
+
+  it('proxy redirects "/" with DATA_SOURCE=supabase', async () => {
+    process.env.DATA_SOURCE = 'supabase';
+    expect(location(await proxy(req('/')))).toMatch(/\/patients$/);
+    auth.user = null;
+    expect(location(await proxy(req('/')))).toMatch(/\/sign-in$/);
+  });
+
   it('sign-in and reset pages pass without a session', async () => {
     auth.user = null;
     expect(location(await protectSession(req('/sign-in')))).toBeNull();

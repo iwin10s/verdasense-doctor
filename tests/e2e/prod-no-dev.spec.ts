@@ -9,6 +9,9 @@ for (const route of ['/dev', '/dev/gallery', '/dev/auth', '/dev/auth?state=error
 }
 
 test('production home page has no gallery link', async ({ page }) => {
+  // "/" now redirects (to /sign-in without a session); the page it lands on
+  // must not link to the gallery either.
   await page.goto('/');
+  await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole('link', { name: /gallery/i })).toHaveCount(0);
 });

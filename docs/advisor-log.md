@@ -1269,3 +1269,12 @@ clean · `playwright test --list` 162 (was 38).
 
 - Owner's e2e run: 172/172 (1.2 min), = 166 + 3 T.I.M.E. tests × 2 browsers. Test sheet header
   updated. Docs only: lint 0/0, typecheck clean, unit 741/741. Stage 7 gate: owner's sign-off.
+
+## 2026-12-10 · Owner fix · "/" redirects (signed in → /patients, signed out → /sign-in) · APPROVE
+
+- Proxy treats "/" like a dashboard route, then sends an active doctor to /patients; app/page.tsx
+  is the fallback (sample → /patients, else → /sign-in). Home's dev gallery link removed (§8 note).
+- Tests: home.test.ts (3), proxySession "/" (2), devLinks home test merged; smoke.spec rewritten
+  (prod → /sign-in, sample → /patients); prod-no-dev keeps its 404s, gallery check asserts /sign-in.
+- Checks: lint 0/0, typecheck clean, unit 745/745, sandbox build OK. E2e: owner (expect 174).
+- Optional nit taken: dropped "(cookies kept)" from a test name that didn't assert cookies.
