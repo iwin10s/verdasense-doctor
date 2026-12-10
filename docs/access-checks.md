@@ -1,12 +1,12 @@
 # Access checks (plan §8.1)
 
-Run on 2026-12-07 by `scripts/access/checks.mjs` against the local
+Run on 2026-12-10 by `scripts/access/checks.mjs` against the local
 Supabase stack (`tests/access`), whose schema is the live dump, untrimmed
 (`tests/access/base_schema.sql` + `storage_policies.sql`): these are production's
 policies, not a re-application of migrations 0001–0005. Differences between
 the two: `docs/access-drift.md`. Test accounts only (@access.test); no real data.
 
-**12/12 passed.**
+**13/13 passed.**
 
 Preflight (doctor_notes UPDATE for authenticated, local = production): table_wide_update=false, doctor_id=false, patient_id=false, body=true.
 
@@ -24,6 +24,7 @@ Preflight (doctor_notes UPDATE for authenticated, local = production): table_wid
 | 10 | Doctor | signed URL for a patient's photo | works (200) | HTTP 200 | PASS |
 | 11 | Signed out (anon) | rows 1–10 reads, writes, function, storage | nothing | users 0 row(s), wounds 0 row(s), appointments 0 row(s), doctor_notes refused (42501), doctors refused (42501), note insert refused (42501), wound update 0 row(s), list-clinic-events 401, signed URL refused | PASS |
 | 12 | Realtime | patient A subscribes to wounds | sees only own inserts | 1 own, 0 other | PASS |
+| 13 | Doctor / Patient B / anon | read time_assessments and recommendation_snapshots | doctor: A and B (≥1 each); patient B: 0 of A's; anon: refused (42501) | time_assessments: doctor A 1 row(s) / B 1 row(s), patient B → A 0 row(s), anon refused (42501); recommendation_snapshots: doctor A 1 row(s) / B 1 row(s), patient B → A 0 row(s), anon refused (42501) | PASS |
 
 ## Extra checks (not counted)
 
