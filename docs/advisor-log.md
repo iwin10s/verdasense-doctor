@@ -1264,3 +1264,8 @@ clean · `playwright test --list` 162 (was 38).
   failed for any status; (3) optional: the DB forbids ready with a null recommendation. All fixed.
 - Checks: lint 0/0, typecheck clean, unit 741/741.
 - B round 2: APPROVE, no findings (lint 0/0, typecheck clean, unit 741/741). Committed.
+
+## 2026-12-10 · Stage 7 · e2e count recorded · APPROVE
+
+- Owner's e2e run: 172/172 (1.2 min), = 166 + 3 T.I.M.E. tests × 2 browsers. Test sheet header
+  updated. Docs only: lint 0/0, typecheck clean, unit 741/741. Stage 7 gate: owner's sign-off.
