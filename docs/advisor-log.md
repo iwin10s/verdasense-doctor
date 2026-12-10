@@ -1246,3 +1246,12 @@ clean · `playwright test --list` 162 (was 38).
 - Round 2: APPROVE, no findings. Advisor's own runs under load (15–40) hit stalled-process
   timeouts (~102 s on a 5 s limit, incl. an unrelated Tabs test); one clean full run 741/741, and the
   T.I.M.E. tests pass alone (27–206 ms). E2e pending the owner's run.
+
+## 2026-12-10 · Stage 7 · Access row 13 (assessments, recommendations) · APPROVE
+
+- checks.mjs: setup writes, per patient (service_role), a time_assessments row → retrieval
+  snapshot → recommendation snapshot (the guard needs the retrieval row first). Row 13: doctor
+  reads A and B in both tables (≥1 each); patient B reads 0 of A's; anon refused (42501).
+- Inserts checked against the live dump's constraints, guards and grants. Not run: the local stack
+  is stopped and Docker is out of the sandbox; owner runs it (expect 13/13).
+- Checks: lint 0/0, typecheck clean, unit 741/741, node --check OK.

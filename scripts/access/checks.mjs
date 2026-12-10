@@ -1,4 +1,4 @@
-// Access checks (plan §8.1): the 12 rows, run against the LOCAL Supabase
+// Access checks (plan §8.1): the 12 rows plus row 13 (owner, 7 Dec 2026), run against the LOCAL Supabase
 // stack only (tests/access), signed in as each test account with the
 // publishable (anon) key, like the website and the patient app.
 //
@@ -191,6 +191,76 @@ const noteA = must(
   'note A',
 );
 must(await noteInsert(doctor1.client, woundB1, B.id, doctor1.id, 'Access check note B.'), 'note B');
+
+// For row 13: a T.I.M.E. assessment and a recommendation snapshot per patient,
+// written as service_role like the backend. The snapshot guard trigger needs a
+// retrieval snapshot of the same assessment version first. Neutral values.
+const confirmed = { source: 'model_confirmed' };
+async function recommendationChain(userId, woundId, hashChar) {
+  const assessment = must(
+    await admin
+      .from('time_assessments')
+      .insert({
+        user_id: userId,
+        wound_id: woundId,
+        granulation_pct: 60,
+        slough_pct: 30,
+        necrotic_pct: 10,
+        infection: 'Not infected',
+        moisture: 'Moderate',
+        edge: 'Advancing',
+        field_provenance: Object.fromEntries(
+          [
+            'necrotic_pct',
+            'slough_pct',
+            'granulation_pct',
+            'infection',
+            'moisture',
+            'edge',
+            'notes',
+          ].map((f) => [f, confirmed]),
+        ),
+      })
+      .select('id')
+      .single(),
+    'time assessment',
+  );
+  const hash = hashChar.repeat(64);
+  const retrieval = must(
+    await admin
+      .from('retrieval_snapshots')
+      .insert({
+        assessment_id: assessment.id,
+        user_id: userId,
+        assessment_hash: hash,
+        fingerprint_version: 'access-check',
+        kb_release_id: 'access-check',
+        kb_revision: 'access-check',
+        retrieval_config_id: 'access-check',
+        status: 'pending',
+      })
+      .select('id')
+      .single(),
+    'retrieval snapshot',
+  );
+  must(
+    await admin
+      .from('recommendation_snapshots')
+      .insert({
+        assessment_id: assessment.id,
+        retrieval_snapshot_id: retrieval.id,
+        user_id: userId,
+        assessment_hash: hash,
+        trigger_kind: 'initial',
+        status: 'failed',
+      })
+      .select('id')
+      .single(),
+    'recommendation snapshot',
+  );
+}
+await recommendationChain(A.id, woundA1, 'a');
+await recommendationChain(B.id, woundB1, 'b');
 
 // --- Checks -----------------------------------------------------------------
 const results = [];
@@ -495,6 +565,38 @@ const callEvents = (token) =>
         ? `postgres_changes ${changes}`
         : `${seen.filter((u) => u === A.id).length} own, ${seen.filter((u) => u !== A.id).length} other`,
     changes === 'ready' && ownOnly && seen.includes(A.id),
+  );
+}
+
+// 13 (owner, 7 Dec 2026): what the Notes tab reads behind the recommendation
+// and the T.I.M.E. section. The doctor sees both patients' rows; patient B
+// sees none of A's; signed out, the grants refuse both tables (42501).
+{
+  const TABLES = ['time_assessments', 'recommendation_snapshots'];
+  const byPatient = async (client, table, userId) =>
+    client.from(table).select('id, user_id').eq('user_id', userId);
+  const parts = [];
+  let ok = true;
+  for (const table of TABLES) {
+    const docA = await byPatient(doctor1.client, table, A.id);
+    const docB = await byPatient(doctor1.client, table, B.id);
+    const bReadsA = await byPatient(B.client, table, A.id);
+    const anonAll = await anon.from(table).select('id');
+    const docOk = [docA, docB].every((r) => !r.error && r.data.length >= 1);
+    const bOk = !bReadsA.error && bReadsA.data.length === 0;
+    const anonOk = denied(anonAll);
+    ok &&= docOk && bOk && anonOk;
+    parts.push(
+      `${table}: doctor A ${describe(docA)} / B ${describe(docB)}, patient B → A ${describe(bReadsA)}, anon ${describe(anonAll)}`,
+    );
+  }
+  row(
+    13,
+    'Doctor / Patient B / anon',
+    'read time_assessments and recommendation_snapshots',
+    "doctor: A and B (≥1 each); patient B: 0 of A's; anon: refused (42501)",
+    parts.join('; '),
+    ok,
   );
 }
 
