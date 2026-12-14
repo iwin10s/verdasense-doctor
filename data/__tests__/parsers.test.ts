@@ -50,6 +50,38 @@ describe('row parsers (Zod at the boundary, architecture §2.3)', () => {
   it('wounds: a malformed row fails loudly', () => {
     expect(() => parseWoundRow({ id: 1, image_url: 'x' })).toThrow();
   });
+  it.each([
+    ['an empty object', {}],
+    ['no total_pixels', { tissues: { granulation: { percent: 60 } } }],
+    ['no tissues', { total_pixels: 4000 }],
+    ['an incomplete JSON string', '{"total_pixels": 4000}'],
+    ['an invalid JSON string', '{total_pixels'],
+    ['a blank string', '  '],
+  ])('wounds: tissue_composition as %s reads as no tissue data', (_, tissue) => {
+    const check = parseWoundRow({
+      id: 'w',
+      user_id: 'p',
+      image_url: 'x',
+      pixelsPerCm: 20,
+      tissue_composition: tissue,
+    });
+    expect(check).toMatchObject({ tissue: null, maskPixels: null, pixelsPerCm: 20 });
+  });
+  it('wounds: tissue_composition as a JSON string is decoded, as the app does', () => {
+    const check = parseWoundRow({
+      id: 'w',
+      user_id: 'p',
+      image_url: 'x',
+      tissue_composition: JSON.stringify({
+        total_pixels: 4000,
+        tissues: { granulation: { percent: 60 }, slough: { percent: 40 } },
+      }),
+    });
+    expect(check).toMatchObject({
+      maskPixels: 4000,
+      tissue: { granulation: 0.6, slough: 0.4, necrotic: 0 },
+    });
+  });
   it('users: blank fields become null (their lines hide)', () => {
     expect(
       parsePatientRow({ user_id: 'p', name: '  ', email: null, date_of_birth: 'not a date' }),

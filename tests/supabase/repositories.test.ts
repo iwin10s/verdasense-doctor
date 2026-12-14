@@ -65,6 +65,17 @@ describe('Supabase repositories (mocked client)', () => {
     expect(check).toMatchObject({ id: '41', pixelsPerCm: 20, maskPixels: 4000 });
   });
 
+  it('checks: a {} tissue row loads; any other malformed row still fails the list', async () => {
+    const tolerant = fakeClient(() => ok([WOUND, { ...WOUND, id: 43, tissue_composition: {} }]));
+    const checks = await supabaseRepositories(tolerant.client).checks.listForClinic();
+    expect(checks.map((c) => c.id)).toEqual(['41', '43']);
+    expect(checks[1]).toMatchObject({ tissue: null, maskPixels: null });
+
+    // Owner decision (14 Dec 2026): never drop a check silently; the screen shows its error.
+    const broken = fakeClient(() => ok([WOUND, { id: 42, image_url: 'x' }]));
+    await expect(supabaseRepositories(broken.client).checks.listForClinic()).rejects.toThrow();
+  });
+
   it('notes: a new note inserts exactly wound_id, patient_id, doctor_id, body', async () => {
     const { client, queries } = fakeClient((q) =>
       q.calls.some((c) => c[0] === 'insert') ? ok(NOTE) : ok(null),

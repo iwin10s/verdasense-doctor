@@ -17,6 +17,24 @@ const boxSchema = z.object({
 });
 const tissueEntry = z.object({ percent: z.number() }).nullish();
 
+/** A JSON string → its value; blank or invalid → null; anything else as is. */
+function decodeJsonString(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  if (value.trim() === '') return null;
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+const tissueCompositionSchema = z.object({
+  total_pixels: z.number(),
+  tissues: z
+    .object({ granulation: tissueEntry, slough: tissueEntry, necrotic: tissueEntry })
+    .partial(),
+});
+
 export const woundRowSchema = z.object({
   id: z.union([z.string(), z.number()]),
   user_id: z.string(),
@@ -24,17 +42,19 @@ export const woundRowSchema = z.object({
   bounding_boxes: z.array(boxSchema).nullish(),
   pixelsPerCm: z.number().nullish(),
   wound_type: z.string().nullish(),
-  tissue_composition: z
-    .object({
-      total_pixels: z.number(),
-      tissues: z
-        .object({ granulation: tissueEntry, slough: tissueEntry, necrotic: tissueEntry })
-        .partial(),
-    })
-    .nullish(),
+  // Read like the patient app's `TissueComposition.tryParse`: a JSON string is
+  // decoded first; anything other than the full shape (e.g. `{}` typed in by
+  // hand, a blank or invalid string) reads as "no tissue data".
+  tissue_composition: z.preprocess(decodeJsonString, tissueCompositionSchema.nullish()).catch(null),
   created_at: z.string().nullish(),
 });
-export type WoundRow = z.input<typeof woundRowSchema>;
+/**
+ * A row as sample data writes it (the preprocess step would widen
+ * tissue_composition to unknown; strings are read but never written).
+ */
+export type WoundRow = Omit<z.input<typeof woundRowSchema>, 'tissue_composition'> & {
+  tissue_composition?: z.input<typeof tissueCompositionSchema> | null;
+};
 
 function tissueOf(t: z.infer<typeof woundRowSchema>['tissue_composition']): TissueShares | null {
   if (!t) return null;

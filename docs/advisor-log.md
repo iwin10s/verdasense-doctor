@@ -1297,3 +1297,24 @@ clean · `playwright test --list` 162 (was 38).
   the website's schema rejects, e.g. `tissue_composition` stored as a JSON string).
 - Owner confirmed recording it as passed: the run came before the first bad row (11 Dec 16:43
   UTC), and today's error is a separate fix, not a blocker.
+
+## 2026-12-14 · Fix · live Patients page: "Couldn't load patient data"
+
+- Cause (owner's checks): every request 200; 7 `wounds` rows (11–12 Dec) have
+  `tissue_composition = {}`, inserted by hand by a friend of the owner (not by the patient app,
+  which never writes `{}`). The zod schema rejected `{}`, and one failed row failed the roster.
+- Fix: data/checks.ts reads tissue_composition like the app's `tryParse`: a JSON string is
+  decoded; anything not the full shape (`{}`, blank or invalid string) is null (no tissue bar,
+  area "—"). Any other malformed row still fails the screen (owner decision below).
+- Tests: parsers (tissue shapes, JSON string), repositories ({} loads; other bad row fails).
+- Not done (owner's call): a CHECK constraint on wounds.tissue_composition; cleaning the 7 rows.
+- Checks: lint 0/0, typecheck clean, unit 751/751, sandbox build OK.
+- Round 1 FIX: (1) a JSON string in tissue_composition must be decoded as the app's tryParse
+  does, not read as null: fixed (decodeJsonString; blank or invalid → null; tests +4, unit
+  754/754). (2) Dropping a malformed row is silent: its note disappears from Notes, roster
+  counts change, and if it is the earliest calibrated check of the latest run the
+  totalReduction baseline moves. Put to the owner: keep the drop or fail loudly.
+- Owner decision (14 Dec): a row malformed in any other way keeps failing the screen ("Show
+  error"), never dropped silently. parseWoundRows removed; repositories.ts unchanged.
+- Round 2 checks: lint 0/0, typecheck clean, unit 753/753 (61 files).
+- Round 2: APPROVE, no findings (advisor: lint 0/0, typecheck clean, unit 753/753). Committed.
