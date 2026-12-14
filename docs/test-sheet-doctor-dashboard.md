@@ -13,6 +13,9 @@ Runs (owner's runs unless noted):
 - **Access:** `scripts/access/checks.mjs` on the local Supabase stack: 12/12
   plus 2 extra checks on 7 Dec; 13/13 plus 2 extra checks on 10 Dec, after
   row 13 was added (`docs/access-checks.md`).
+- **Live smoke test:** manual pass on the Vercel deployment against the hosted
+  Supabase project: passed (owner; run before 11 Dec 2026 16:43 UTC, exact date
+  not given; signed off 14 Dec 2026).
 
 "Spec › test" names the file and the exact test title. A test that runs on
 both browsers counts once here. "Manual" marks a check done by eye.

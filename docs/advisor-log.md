@@ -1284,3 +1284,16 @@ clean · `playwright test --list` 162 (was 38).
 - Stage 7 signed off by the owner on 10 Dec 2026 (recorded here 11 Dec).
 - Owner's 11 Dec run after the "/" redirect fix: `npm run build` OK, e2e 174/174 (1.5 min).
   Test sheet header updated. Docs only; unit 745/745 unchanged. Owner runs the live smoke test.
+
+## 2026-12-14 · Live smoke test signed off
+
+- Owner reports the live smoke test (Vercel deployment, hosted Supabase) passed the other
+  day (exact date not given) and signs it off on 14 Dec 2026. Test sheet "Runs" updated. Docs only.
+- Checks: lint 0/0, typecheck clean, unit 745/745 (61 files).
+- Round 1 ASK_OWNER: "completed" vs "passed", run date, and whether today's Patients error
+  blocks the sign-off.
+- Separate open issue, 14 Dec: the live Patients page shows "Couldn't load patient data".
+  Not yet diagnosed; the owner is checking the Network tab (refused request vs. a `wounds` row
+  the website's schema rejects, e.g. `tissue_composition` stored as a JSON string).
+- Owner confirmed recording it as passed: the run came before the first bad row (11 Dec 16:43
+  UTC), and today's error is a separate fix, not a blocker.
