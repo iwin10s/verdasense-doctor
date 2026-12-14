@@ -8,7 +8,8 @@ Runs (owner's runs unless noted):
 
 - **e2e:** Playwright (Chromium and WebKit; sample data): 166/166 on 7 Dec
   2026; 172/172 on 10 Dec (1.2 min), including the three T.I.M.E. tests;
-  174/174 on 11 Dec (1.5 min), including the two "/" redirect smoke tests.
+  174/174 on 11 Dec (1.5 min), including the two "/" redirect smoke tests;
+  174/174 on 15 Dec after the tissue_composition fix (2de5f65).
 - **Unit and component:** Vitest, 741/741 passed (10 Dec; Claude's run).
 - **Access:** `scripts/access/checks.mjs` on the local Supabase stack: 12/12
   plus 2 extra checks on 7 Dec; 13/13 plus 2 extra checks on 10 Dec, after

@@ -1318,3 +1318,13 @@ clean · `playwright test --list` 162 (was 38).
   error"), never dropped silently. parseWoundRows removed; repositories.ts unchanged.
 - Round 2 checks: lint 0/0, typecheck clean, unit 753/753 (61 files).
 - Round 2: APPROVE, no findings (advisor: lint 0/0, typecheck clean, unit 753/753). Committed.
+
+## 2026-12-15 · Owner e2e and redeploy after the tissue_composition fix
+
+- Owner's run: e2e 174/174 (unchanged count; no screen changed). Test sheet "Runs" updated.
+- Owner pushed main (origin at 2de5f65). The push did not trigger a Vercel build; the owner
+  deployed `main` from the Vercel dashboard (Create Deployment), checked the live Patients
+  page and reported "looks good now".
+- Docs only: lint 0/0, typecheck clean, unit 753/753 unchanged.
+- Round 1 FIX: log stated a result in my words and did not say who pushed. Both reworded.
+- Round 2: APPROVE, no findings (lint 0/0, typecheck clean, unit 753/753). Committed.
