@@ -1,6 +1,6 @@
 # Access checks (plan §8.1)
 
-Run on 2026-12-10 by `scripts/access/checks.mjs` against the local
+Run on 2026-12-15 by `scripts/access/checks.mjs` against the local
 Supabase stack (`tests/access`), whose schema is the live dump, untrimmed
 (`tests/access/base_schema.sql` + `storage_policies.sql`): these are production's
 policies, not a re-application of migrations 0001–0005. Differences between
@@ -15,7 +15,7 @@ Preflight (doctor_notes UPDATE for authenticated, local = production): table_wid
 | 1 | Patient A | select patient B's wounds / notes | 0 rows | wounds 0 row(s), notes 0 row(s) | PASS |
 | 2 | Patient A | insert into doctor_notes | refused (42501) | refused (42501) | PASS |
 | 3 | Patient A | select own doctor_notes | own rows only (≥1) | 1 row(s), all own: true | PASS |
-| 4 | Doctor | select users / wounds / appointments | all patients (A and B) | users 2 row(s), wounds 3 row(s), appointments 2 row(s) | PASS |
+| 4 | Doctor | select users / wounds / appointments | all patients (A and B) | users 4 row(s), wounds 8 row(s), appointments 2 row(s) | PASS |
 | 5 | Doctor | update wounds / appointments | refused, rows unchanged | wounds 0 row(s), appointments refused (42501), unchanged: true | PASS |
 | 6 | Doctor | insert note for A's check with patient B's id | refused (42501) | refused (42501) | PASS |
 | 7 | Doctor 2 | update Doctor 1's note | allowed; updated_by = Doctor 2, doctor_id unchanged | updated_by Doctor 2, doctor_id Doctor 1 | PASS |
