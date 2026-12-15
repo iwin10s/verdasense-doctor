@@ -28,3 +28,6 @@ tests/access/dumps/
 
 # Deno's lock file, written when supabase/functions is checked or served locally
 /deno.lock
+
+# Teammate V4 review bundle (local rehearsal only); never committed
+tests/access/v4/
